@@ -52,4 +52,4 @@
 
 以主仓库的[网页交互](https://github.com/CyrilPeng/TideTrace/blob/main/docs/16-web.md)、[福利雷达](https://github.com/CyrilPeng/TideTrace/blob/main/docs/10-benefits.md)、[公开协议](https://github.com/CyrilPeng/TideTrace/blob/main/docs/04-protocol.md)和[验收场景](https://github.com/CyrilPeng/TideTrace/blob/main/docs/06-delivery.md)为准。讨论和测试只需合成样刊。
 
-[变更记录](CHANGELOG.md)
+[开发进度](docs/PROGRESS.md) · [协作约定](AGENTS.md) · [架构决策](docs/adr/0001-baseline.md) · [变更记录](CHANGELOG.md)
