@@ -1,0 +1,15 @@
+---
+import Site from '../../layouts/Site.astro'
+import StoryList from '../../components/StoryList.astro'
+import DealPicks from '../../components/DealPicks.astro'
+import { events, deals } from '../../lib/site.ts'
+---
+<Site title="事件追踪" description="读最新进展，按时间追溯关键转折和原始证据。">
+  <div class="wrap page split">
+    <section>
+      <div class="page-heading"><div><h1>事件追踪</h1><p>从最新的变化开始，沿时间线回到第一份证据。</p></div></div>
+      {events.length ? <StoryList stories={events}/> : <p class="empty">本期暂无事件进展。</p>}
+    </section>
+    <DealPicks offers={deals.slice(0, 2)}/>
+  </div>
+</Site>

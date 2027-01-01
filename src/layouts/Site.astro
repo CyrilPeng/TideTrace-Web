@@ -1,0 +1,101 @@
+---
+import '../styles/global.css'
+import Icon from '../components/Icon.astro'
+import { site, demo, manifest, home, authors, snapshotKey } from '../lib/site.ts'
+import { dateTime } from '../lib/benefits.ts'
+
+interface Props {
+  title: string
+  description?: string
+  canonical?: string
+  unavailable?: boolean
+  article?: boolean
+  noindex?: boolean
+}
+const { title, article, unavailable, noindex, canonical, description = '潮迹是一款跨平台资讯阅读器。读本期精选，沿时间线追溯事件，核对福利的实际条件。' } = Astro.props
+const path = Astro.url.pathname
+const url = new URL(canonical ?? path, site).href
+const navigation = [['/', '首页'], ['/article/', '文章'], ['/event/', '事件追踪'], ['/deals/', '福利雷达'], ['/developers/', '开发者']] as const
+const active = (href: string) => href === '/' ? path === '/' : path.startsWith(href) || (href === '/article/' && path.startsWith('/author/'))
+const pageTitle = (demo ? '合成演示 · ' : '') + title + ' · 潮迹 TideTrace'
+const summary = (demo ? '合成样刊，资讯与福利仅供演示。' : '') + description
+const announcements = home.messages.filter(message => path === '/' && message.category === 'announcement' && message.banner)
+---
+<!DOCTYPE html>
+<html lang="zh-CN" data-sequence={manifest.sequence} data-generated={manifest.generated_at} data-snapshot={snapshotKey} data-demo={demo ? 'yes' : 'no'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#00665f" />
+    <title>{pageTitle}</title>
+    {(demo || unavailable || noindex) && <meta name="robots" content="noindex,nofollow" />}
+    {!unavailable && <>
+      <meta name="description" content={summary} />
+      <link rel="canonical" href={url} />
+      <meta property="og:url" content={url} />
+      <meta property="og:title" content={pageTitle} />
+      <meta property="og:description" content={summary} />
+      <meta property="og:type" content={article ? 'article' : 'website'} />
+      <meta property="og:site_name" content="潮迹" />
+      <meta name="twitter:card" content="summary" />
+    </>}
+    <link rel="icon" type="image/svg+xml" href="/tide.svg" />
+    <link rel="alternate" type="application/rss+xml" title="潮迹 RSS" href="/rss.xml" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('tide-theme')
+        if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">跳到正文</a>
+    <header class="masthead">
+      <div class="wrap mast-row">
+        <a class="brand" href="/" aria-label="潮迹 TideTrace 首页">
+          <img width="40" height="40" src="/tide.svg" alt="" />潮迹<span>TideTrace</span>
+        </a>
+        {demo && <span class="demo-tag" title="所有内容、作者和福利均为合成演示">合成演示</span>}
+        <nav aria-label="站点导航">
+          {navigation.map(([href, name]) => <a href={href} aria-current={active(href) ? 'page' : undefined}>{name}</a>)}
+        </nav>
+        <div class="header-actions">
+          <button type="button" hidden class="icon-button theme" data-theme-switch aria-label="切换明暗主题">
+            <Icon name="sun" size={21}/><Icon name="moon" size={21}/>
+          </button>
+          <a class="button primary install-link" href="/download/"><Icon name="download" size={17}/>获取应用</a>
+        </div>
+      </div>
+    </header>
+    {announcements.map(message => <aside class="announcement" hidden data-banner={message.id} data-window={JSON.stringify(message)}>
+      <div class="wrap"><Icon name="announce" size={17}/><a href="/messages/">{message.title}　{message.text}</a>
+        <button class="icon-button" type="button" aria-label="关闭公告"><Icon name="close" size={17}/></button></div>
+    </aside>)}
+    <main id="content" tabindex="-1"><slot /></main>
+    <footer class="page-footer">
+      <div class="wrap">
+        <div class="footer-top">
+          <div>
+            <a href="/" class="brand"><img width="34" height="34" src="/tide.svg" alt="" />潮迹<span>TideTrace</span></a>
+            <p>让信息自由流动，让声音被听见。</p>
+          </div>
+          <nav aria-label="页尾导航">
+            <a href="/author/">作者归档</a>
+            {authors.has('founder') && <a href="/author/founder">创始人主页</a>}
+            <a href="/messages/">站内消息</a><a href="/developers/">开发者</a>
+            <a href="/sitemap.xml">站点地图</a><a href="/rss.xml"><Icon name="rss" size={16}/>RSS</a>
+          </nav>
+        </div>
+        <div class="fineprint">
+          <span>{demo ? '合成样刊 · 文中人物、资讯、福利及示例链接均为虚构，无法实际领取。' : '潮迹 · 公开阅读'} </span>
+          <span>第 {manifest.sequence} 期 · {dateTime(manifest.generated_at)} UTC+8</span>
+        </div>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/common.ts'
+    </script>
+  </body>
+</html>

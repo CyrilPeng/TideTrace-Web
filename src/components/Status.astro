@@ -1,0 +1,9 @@
+---
+import { states, dealState, type Timing } from '../lib/benefits.ts'
+import type { Deal } from '../lib/protocol.ts'
+interface Props { deal: Deal }
+const { status, verified_at, valid_until, ends_at } = Astro.props.deal
+const timing: Timing = { status, verified_at, valid_until, ends_at }
+const state = dealState(timing, NaN)
+---
+<span class="status" data-state={state} data-timing={JSON.stringify(timing)}>{states[state]}</span>

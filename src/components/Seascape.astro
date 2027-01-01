@@ -1,0 +1,81 @@
+---
+const ripples = Array.from({ length: 54 }, (_, index) => {
+  const vertical = 298 + index * 2.5
+  const start = 290 + (index * 29 % 163) - index * 1.5
+  return { vertical, start, width: 10 + index * 19 % 89 }
+})
+const foam = Array.from({ length: 17 }, (_, index) =>
+  'M-25 ' + (465 + index * 4) + ' C170 ' + (475 + index * 5) + ' 265 ' + (376 + index * 9) + ' 470 ' + (428 + index * 6) + ' S725 ' + (460 + index * 6) + ' 930 ' + (368 + index * 7))
+---
+<svg class="seascape" aria-hidden="true" viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--zenith)"/><stop offset=".6" stop-color="var(--horizon)"/></linearGradient>
+    <linearGradient id="ocean" x2=".12" y2="1"><stop stop-color="#75bab1"/><stop offset=".45" stop-color="#31938d"/><stop offset="1" stop-color="#065f62"/></linearGradient>
+    <linearGradient id="land" x2=".2" y2="1"><stop stop-color="#33736a"/><stop offset="1" stop-color="#103e42"/></linearGradient>
+    <linearGradient id="tower"><stop stop-color="#ffefc7"/><stop offset=".53" stop-color="#fff5dc"/><stop offset=".54" stop-color="#bfd0ba"/><stop offset="1" stop-color="#739e93"/></linearGradient>
+    <linearGradient id="fade"><stop stop-color="var(--sky)"/><stop offset="1" stop-color="var(--sky)" stop-opacity="0"/></linearGradient>
+    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".56" numOctaves="3" stitchTiles="stitch"/></filter>
+    <path id="gull" d="M0 4Q7 2 12 9Q14 2 22 0Q14 4 13 12Q8 5 0 4Z"/>
+    <path id="pine" d="M0 0 -5 14 -3 13 -9 25 -5 23 -12 35 -2 33 -2 42 2 42 2 33 10 35 6 23 9 25 4 14 5 15Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H900V520H0Z"/>
+  <circle cx="426" cy="193" r="78" fill="var(--sun)"/>
+  <g fill="var(--horizon)" opacity=".8">
+    <path d="M90 209Q150 201 202 202Q246 179 297 193Q342 185 366 202L447 207Z"/>
+    <path d="M580 98L656 94Q704 71 762 86Q794 73 839 82L911 100Z"/>
+    <path d="M347 242 462 230Q489 218 517 224L634 241Z"/>
+  </g>
+  <g fill="var(--bird)">
+    <use href="#gull" transform="translate(271 118) rotate(-8) scale(1.5)"/>
+    <use href="#gull" transform="translate(310 96) rotate(14) scale(.9)"/>
+    <use href="#gull" transform="translate(352 128) rotate(6) scale(.63)"/>
+    <use href="#gull" transform="translate(563 168) scale(.72)"/>
+    <use href="#gull" transform="translate(590 150) rotate(18) scale(.5)"/>
+  </g>
+  <path d="M0 300V229L80 220 126 239 155 237 184 245 205 239 232 243 276 268 312 270 359 290 409 300Z" fill="#7bb4aa" opacity=".44"/>
+  <path d="M176 298 245 280 284 282 306 275 370 289 400 290 421 298ZM423 298 509 272 540 274 588 259 666 267 701 299Z" fill="#348d89" opacity=".48"/>
+  <path d="M0 296H900V520H0Z" fill="url(#ocean)"/>
+  <path d="M0 297H900" stroke="#e8e8c6" stroke-width="2"/>
+  <g stroke="#fff1c0" opacity=".76" stroke-linecap="round">
+    {ripples.map(line => <path d={`M${line.start} ${line.vertical}h${line.width}`} stroke-width={line.width % 3 + .5}/>)}
+  </g>
+  <g transform="translate(310 323)">
+    <path fill="#fff6de" d="M0-44V0H-25Z"/><path fill="#f5b96b" d="M3-32 17 0H3Z"/>
+    <path stroke="#234e51" stroke-width="1.4" d="M1 2V-49"/><path fill="#124b50" d="M-28 2H22L15 8H-20Z"/>
+    <path d="M-53 10H36m-58 5h35m-24 4h14" stroke="#f8efcf"/>
+  </g>
+  <path d="M509 332 594 296 614 277 683 268 733 247 767 252 830 204 900 194V370Z" fill="#50897a"/>
+  <g fill="#225c55">
+    {Array.from({length: 24}, (_, index) => <use href="#pine" transform={`translate(${724 + index * 9} ${228 - index * 2.5 - index % 3 * 10}) scale(${.7 + index % 4 * .18})`}/>)}
+  </g>
+  <g transform="translate(649 270)">
+    <path d="M-29 2 -16-125H16L29 2Z" fill="url(#tower)"/>
+    <path d="M-18-100H18L21-76H-21Z" fill="#cf5a3a"/>
+    <path d="M1-100H18L21-76H1Z" fill="#923f33"/>
+    <path fill="#143f43" d="M-18-122 -24-130H24L18-122ZM-13-130V-156H13V-130ZM-20-156 -4-168H5L20-156Z"/>
+    <path fill="#ffc061" d="M-10-152H10V-135H-10Z"/>
+    <path stroke="#183d3e" stroke-width="2" d="M0-180v14m0 13v19m-25 4v-12h50v12m-42 0v-12m34 0v-12M-25-136H25"/>
+    <path fill="#1b5052" d="M-12-64h7v14h-7Zm-3 33h8v13h-8Zm19 13q7-6 14 0V3H4Z"/>
+    <path fill="#f1e5bd" d="M23 2V-32H78V2Z"/><path fill="#97b6a3" d="M23 2V-32H52V2Z"/>
+    <path fill="#b14d35" d="M17-30 30-48H65L83-30Z"/><path fill="#eff1d5" d="M51-30 65-47 79-30Z"/>
+    <path fill="#184747" d="M32-21h9v12h-9Zm28 0h10V2H60Z"/>
+    <circle cy="-179" r="3" fill="#16484a"/>
+  </g>
+  <path d="M458 361 501 335 524 335 535 311 584 298 604 267 656 258 677 265 721 258 757 232 786 235 827 200 900 191V423L750 371Z" fill="url(#land)"/>
+  <path d="M496 340 542 308 582 299 605 269 658 258 622 275 606 302 559 320ZM645 297 683 268 731 252 760 231 733 267 681 282Z" fill="#90aa77"/>
+  <path d="M410 367 448 351 472 355 487 337 515 341 560 319 595 321 618 311 636 321 666 313 692 286 724 293 776 264 824 263 871 236 900 240V424L772 412 693 378 575 393Z" fill="#143f42"/>
+  <path d="M473 356 517 343 561 319 539 344 507 355ZM592 322 615 310 638 322 612 321 579 345ZM652 337 696 287 722 293 692 305ZM720 294 783 261 824 264 759 278Z" fill="#4d7a6d"/>
+  <path d="M0 385Q194 343 332 366T584 359Q646 343 750 378T900 358V520H0Z" fill="#197f7d"/>
+  <path d="M0 398Q160 328 365 372T630 357Q686 352 738 377Q677 362 628 377T515 400Q374 396 269 372T0 398Z" fill="#b6dbcb"/>
+  <path d="M3 435Q205 342 395 407T722 411T900 377V520H0Z" fill="#0e6869"/>
+  <path d="M0 416Q126 353 301 389T527 419T720 398Q783 369 900 378Q826 378 732 425T486 465Q321 423 253 410T0 459Z" fill="#59a99e"/>
+  <path d="M0 465Q180 359 393 433T720 453T900 398V520H0Z" fill="#0c4b51"/>
+  <g fill="none" stroke-linecap="round">
+    {foam.map((path, index) => <path d={path} stroke={index % 4 === 0 ? '#f6e6bd' : '#7ac2af'} stroke-width={index % 4 === 0 ? 2.2 : .9}/>)}
+    <path d="M120 393Q240 368 367 401T553 424M692 409Q799 354 923 368M731 397Q792 358 920 354" stroke="#fff0cc" stroke-width="3"/>
+  </g>
+  <path d="M585 520 639 493 699 492 719 466 771 459 818 419 900 396V520Z" fill="#123c40"/>
+  <path d="M699 494 719 467 773 458 741 470ZM775 456 821 417 890 400 823 431Z" fill="#4c8476"/>
+  <path d="M0 0H900V520H0Z" filter="url(#paper)" opacity=".12" style="mix-blend-mode:multiply"/>
+  <path d="M0 0H340V520H0Z" fill="url(#fade)"/>
+</svg>

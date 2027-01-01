@@ -1,0 +1,98 @@
+---
+import { demo, feedback } from '../lib/site.ts'
+interface Props { id: string }
+const { id } = Astro.props
+---
+<details id="feedback">
+  <summary>反馈失效、领取结果或新线索</summary>
+  <p class="muted">{feedback ? '仅提交资源编号、类型、公开链接和说明。' : '反馈服务尚未开放，你可以先整理并复制反馈。'} 请勿填写账号、密钥或个人资料。</p>
+  <form data-item={id} data-endpoint={feedback} hidden>
+    <label>反馈类型
+      <select name="type">
+        <option value="invalid">资源失效</option><option value="change">条件有变</option>
+        <option value="claim">领取结果</option><option value="lead">补充线索</option>
+      </select>
+    </label>
+    <label>公开链接（选填）<input name="url" type="url" maxlength="1024" placeholder="https://" autocomplete="off" /></label>
+    <label>简短说明<textarea required name="text" rows="4" maxlength="500" placeholder="哪一项条件发生了变化？" autocomplete="off"></textarea></label>
+    <button class="button primary" type="submit">{feedback ? (demo ? '发送至本机测试服务' : '提交反馈') : '复制反馈内容'}</button>
+    <p role="status"></p>
+    <textarea aria-label="可复制的反馈内容" readonly hidden></textarea>
+  </form>
+  <noscript>提交反馈需要启用 JavaScript。请记下资源编号 {id}，稍后在此页反馈。</noscript>
+</details>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#feedback form')
+  if (form) initializeFeedback(form)
+  function initializeFeedback(form: HTMLFormElement) {
+  const status = form.querySelector<HTMLElement>('[role=status]')!
+  const copy = form.querySelector<HTMLTextAreaElement>('textarea[readonly]')!
+  const trigger = form.querySelector('button')!
+  const endpoint = form.dataset.endpoint!
+  form.hidden = false
+  form.addEventListener('submit', async event => {
+    event.preventDefault()
+    if (trigger.disabled) return
+    const fields = new FormData(form)
+    const text = String(fields.get('text')).trim()
+    const url = String(fields.get('url')).trim()
+    copy.hidden = true
+    if (!text) {
+      status.textContent = '请写下具体情况。'
+      return
+    }
+    if (url) {
+      const source = URL.canParse(url) && new URL(url)
+      if (!source || source.protocol !== 'https:' || source.username || source.password || source.search || source.hash) {
+        status.textContent = '请使用公开 HTTPS 地址，去掉身份、查询参数和片段。'
+        return
+      }
+    }
+    const payload = { item_id: form.dataset.item, type: fields.get('type'), text, ...(url && { url }) }
+    if (!endpoint) {
+      const draft = JSON.stringify(payload, null, 2)
+      try {
+        await navigator.clipboard.writeText(draft)
+        status.textContent = '已复制到剪贴板，尚未提交。'
+      } catch {
+        copy.hidden = false
+        copy.value = draft
+        copy.select()
+        status.textContent = '请手动复制，尚未提交。'
+      }
+      return
+    }
+    trigger.disabled = true
+    status.textContent = '正在提交…'
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000),
+      })
+      if (!response.ok) {
+        status.textContent = response.status === 429 ? '提交过于频繁，请稍后重试。' : '服务未接受反馈，请核对内容后重试。'
+        return
+      }
+      if (response.status !== 204) {
+        const result = await response.json()
+        if (result?.ok === false || result?.accepted === false || result?.error) throw new Error()
+      }
+      status.textContent = '服务已接收反馈。公开信息将在核实后更新。'
+      form.reset()
+    } catch {
+      status.textContent = '暂时无法确认提交结果，已保留输入，请稍后重试。'
+    } finally {
+      trigger.disabled = false
+    }
+  })
+  }
+</script>
+<style>
+  details { margin-top: 2.25rem; border-block: 1px solid var(--line); padding: .6rem 0; }
+  summary { color: var(--accent); }
+  form { display: grid; gap: 1rem; margin-top: 1rem; }
+  label { font-weight: 600; }
+  input, textarea, select { font-weight: 400; margin-top: .4rem; }
+  textarea { resize: vertical; display: block; }
+  button { justify-self: start; }
+</style>

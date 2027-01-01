@@ -1,0 +1,8 @@
+---
+import Icon from './Icon.astro'
+---
+<div class="share" hidden data-share>
+  <button class="button outline" type="button"><Icon name="copy" size={16}/>复制链接</button>
+  <input hidden readonly aria-label="公开分享链接" />
+  <span role="status"></span>
+</div>

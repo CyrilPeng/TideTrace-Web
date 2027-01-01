@@ -1,0 +1,123 @@
+---
+import { channelName, kinds, relatedTo, detailOf, external, deals } from '../lib/site.ts'
+import { isDeal, route, type Card } from '../lib/protocol.ts'
+import { dateTime } from '../lib/benefits.ts'
+import Icon from './Icon.astro'
+import Document from './Document.astro'
+import Share from './Share.astro'
+import Timeline from './Timeline.astro'
+import References from './References.astro'
+import DealTerms from './DealTerms.astro'
+import DealPicks from './DealPicks.astro'
+import Feedback from './Feedback.astro'
+interface Props { item: Card }
+const { item } = Astro.props
+const detail = detailOf(item)
+const related = relatedTo(item).slice(0, 4)
+const alternatives = deals.filter(other => other.id !== item.id && other.deal.category === item.deal?.category).slice(0, 2)
+const references = detail.references.slice()
+for (const entry of detail.timeline ?? []) {
+  for (const source of entry.references) {
+    if (!references.some(reference => source.url === reference.url)) references.push(source)
+  }
+}
+const headings = detail.blocks.flatMap((block, index) => block.type === 'heading' ? [{ text: block.text, anchor: '#title-' + index }] : [])
+const nodes = detail.timeline?.toSorted((left, right) => Date.parse(right.at) - Date.parse(left.at))
+const back = isDeal(item) ? ['/deals/', '福利雷达'] as const : item.kind === 'event' ? ['/event/', '事件追踪'] as const : ['/article/', '文章归档'] as const
+---
+<div class="wrap page reading">
+  <a class="back-link" href={back[0]} data-reading-back><Icon name="back"/>返回{back[1]}</a>
+  <div class="split">
+    <article data-id={item.id} data-revision={item.revision}>
+      <header>
+        <div class="meta">
+          <span class="label">{kinds[item.kind]} · {channelName(item.channel)}</span>
+          <span>{item.publisher}</span>
+          {item.ai_assisted && <span>AI 辅助整理</span>}
+          {references.length > 0 && <a href="#sources">核对出处 ({references.length})<Icon name="down" size={14}/></a>}
+        </div>
+        <h1>{item.title}</h1>
+        <div class="meta byline">
+          {item.author_id && item.byline ? <a href={'/author/' + item.author_id}>{item.byline}{item.author_id === 'founder' && ' · 创始人'}</a> : item.byline}
+          <time datetime={item.published_at}>首发 {dateTime(item.published_at)}</time>
+          {item.updated_at !== item.published_at && <time datetime={item.updated_at}>更新 {dateTime(item.updated_at)}</time>}
+          <span>UTC+8 · 修订 {item.revision}</span>
+        </div>
+        {item.kind === 'notice' && <p class="callout">{item.scope} · {dateTime(item.starts_at!)} 至 {dateTime(item.ends_at!)} UTC+8</p>}
+        {item.summary && item.summary !== item.deal?.conditions && <p class="summary">{item.summary}</p>}
+        {!item.deal && item.disclosure && <p class="callout"><strong>利益披露</strong>{item.disclosure}</p>}
+        {detail.correction && <p class="callout"><strong>更正 · 修订 {item.revision}</strong>{detail.correction}</p>}
+      </header>
+      {isDeal(item) && <DealTerms item={item}/>}
+      {item.kind === 'event' && <Timeline item={item}/>}
+      <Document item={item}/>
+      {item.kind === 'brief' && external(item.url) && <a class="button outline" href={item.url} target="_blank" rel="noreferrer">打开原文 · {new URL(item.url).hostname}<Icon name="up"/></a>}
+      {references.length > 0 && <section id="sources">
+        <div class="section-heading"><h2>全部出处</h2><span class="meta">发布时间 · UTC+8</span></div>
+        <References entries={references} claim={item.deal?.claim_url}/>
+      </section>}
+      {item.deal && <Feedback id={item.id}/>}
+      <div class="actions end">
+        <Share/>
+        {item.author_id && item.byline && <a href={'/author/' + item.author_id} class="row-link">{item.byline}的专栏<Icon name="arrow" size={16}/></a>}
+        <a class="row-link" href="/rss.xml"><Icon name="rss" size={17}/>订阅 RSS</a>
+      </div>
+    </article>
+    <aside>
+      {(nodes?.length || headings.length || item.deal) && <nav aria-label="页内导航">
+        <h2>{nodes?.length ? '事件节点' : '本页目录'}</h2>
+        {item.deal && <>
+          <a href="#terms">权益、时效与限制</a>
+          {(item.deal.category === 'ai' || item.deal.capabilities?.length || item.deal.protocols?.length) && <a href="#capabilities">能力与接入</a>}
+          <a href="#history">条件变更记录</a>
+        </>}
+        {nodes?.map(node => <a href={'#node-' + node.id}><span>{dateTime(node.at).slice(5, 10)}</span>{node.title}</a>)}
+        {headings.map(heading => <a href={heading.anchor}>{heading.text}</a>)}
+        {!!references.length && <a href="#sources">全部出处</a>}
+        {item.deal && <a href="#feedback">反馈与线索</a>}
+      </nav>}
+      {related.length > 0 && <section class="related">
+        <h2>相关阅读</h2>
+        {related.map(other => <a href={route(other)}><span>{kinds[other.kind]}</span>{other.title}</a>)}
+      </section>}
+      {isDeal(item) && <DealPicks title="同类资源" offers={alternatives}/>}
+      {!related.length && !isDeal(item) && <a class="row-link" href="/event/">浏览事件时间线<Icon name="arrow"/></a>}
+    </aside>
+  </div>
+</div>
+<script>
+  const back = document.querySelector<HTMLAnchorElement>('[data-reading-back]')!
+  const navigation = (window as Window & { navigation?: {
+    currentEntry?: { index: number }, entries(): { url?: string }[]
+  } }).navigation
+  if (back && history.length > 1 && navigation?.currentEntry) {
+    const previous = navigation.entries()[navigation.currentEntry.index - 1]
+    if (previous?.url && new URL(previous.url).origin === location.origin && new URL(previous.url).pathname === back.pathname) {
+      back.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
+        event.preventDefault()
+        history.back()
+      })
+    }
+  }
+</script>
+<style>
+  .reading { padding-top: 1.55rem; }
+  .split { grid-template-columns: minmax(0, 2.35fr) minmax(16rem, 1fr); gap: clamp(2.25rem, 6.5vw, 6rem); }
+  h1 { font-size: clamp(2rem, 3.25vw, 2.95rem); margin: .55rem 0 .75rem; }
+  .byline { margin-top: .65rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+  .summary { font-size: clamp(1.13rem, 1.6vw, 1.35rem); line-height: 1.85; color: var(--muted); margin-block: 1.4rem; }
+  .callout { margin-block: 1.25rem; }
+  #sources { margin-top: 2.5rem; }
+  .end { margin-block: 2rem; }
+  aside { padding-top: 1.2rem; }
+  aside h2 { font-size: 1.16rem; margin-bottom: .65rem; }
+  aside nav, .related { margin-bottom: 2.45rem; }
+  aside nav a, .related a { display: flex; gap: .8rem; min-height: 48px; align-items: center; padding-block: .7rem; line-height: 1.6; font-size: .95rem; border-bottom: 1px solid var(--line); }
+  aside a span { color: var(--muted); font-size: .83rem; flex: none; }
+  @media(max-width: 55rem) {
+    .split { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    aside nav { display: none; }
+    aside { padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  }
+</style>

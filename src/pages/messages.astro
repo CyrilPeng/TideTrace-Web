@@ -1,0 +1,26 @@
+---
+import Site from '../layouts/Site.astro'
+import { home, itemById } from '../lib/site.ts'
+import { route } from '../lib/protocol.ts'
+import { dateTime } from '../lib/benefits.ts'
+import Icon from '../components/Icon.astro'
+const names = { announcement: '官方公告', founder: '创始人动态', update: '产品更新' }
+---
+<Site title="站内消息">
+  <div class="wrap page">
+    <div class="page-heading"><h1>站内消息</h1></div>
+    {home.messages.map(message => {
+      const item = message.item_id && itemById(message.item_id)
+      return <article>
+        <div class="meta"><span class="label">{names[message.category]}</span>{dateTime(message.starts_at)} 至 {dateTime(message.ends_at)} UTC+8</div>
+        <h2>{message.title}</h2><p>{message.text}</p>
+        {item && <a class="row-link" href={route(item)}>查看相关内容<Icon name="arrow"/></a>}
+      </article>
+    })}
+    {!home.messages.length && <p class="empty">本期暂无消息。</p>}
+  </div>
+</Site>
+<style>
+  article { padding-block: 2rem; border-top: 1px solid var(--line); }
+  h2 { margin: .7rem 0; font-size: 1.5rem; }
+</style>

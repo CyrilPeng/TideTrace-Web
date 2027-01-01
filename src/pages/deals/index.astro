@@ -1,0 +1,50 @@
+---
+import Site from '../../layouts/Site.astro'
+import Icon from '../../components/Icon.astro'
+import Status from '../../components/Status.astro'
+import Radar from '../../components/Radar.vue'
+import { deals, demo, manifest, site } from '../../lib/site.ts'
+import { catalogDigest } from '../../lib/catalog-data.ts'
+import { route } from '../../lib/protocol.ts'
+import { categories, cost, payment, dateTime, renewal, capability } from '../../lib/benefits.ts'
+const groups = [...Object.entries(categories), ['other', '其他'] as const].map(([key, name]) => ({
+  key, name, rows: deals.filter(item => (Object.hasOwn(categories, item.deal.category ?? '') ? item.deal.category : 'other') === key),
+})).filter(group => group.rows.length)
+---
+<Site title="福利雷达" description="按地区、额度、资格、协议与绑卡条件比较 AI、开发者工具、软件和游戏资源。">
+  <div class="wrap page">
+    <div class="page-heading">
+      <div><h1><Icon name="radar" size={44}/>福利雷达</h1><p>查额度、比条件，跟踪免费资源的每一次变化。</p></div>
+      <div class="meta">本期 {deals.length} 项资源 · 时间均为 UTC+8</div>
+    </div>
+    {demo && <p class="callout">合成样刊 · 额度、条件与提供方为虚构示例，无法实际领取。</p>}
+    <Radar client:load digest={catalogDigest} sequence={manifest.sequence} origin={demo ? '' : site} />
+    <div id="catalog-static">
+      <nav class="actions" aria-label="静态分类">
+        {groups.map(group => <a class="button outline" href={'#category-' + group.key}>{group.name}</a>)}
+      </nav>
+      {groups.map(group => <section id={'category-' + group.key}>
+        <div class="section-heading"><h2>{group.name}</h2></div>
+        {group.rows.map(item => <article>
+          <h3><a href={route(item)}>{item.title}</a></h3>
+          <div class="meta"><Status deal={item.deal}/>{item.publisher} · 修订 {item.revision} · 核实于 {dateTime(item.deal.verified_at)}</div>
+          <p>{item.deal.quota} · {item.deal.cycle} · {item.deal.capabilities?.map(capability).join('、')} · {item.deal.region} · {item.deal.platform}</p>
+          <p>{cost(item.deal)} · {payment(item.deal.payment_required)} · {renewal(item.deal.auto_renew)} · {item.deal.conditions}</p>
+          <p>核实有效至 {dateTime(item.deal.valid_until)} · {item.deal.ends_at ? '活动截止 ' + dateTime(item.deal.ends_at) : '未设固定截止'}</p>
+          {item.disclosure && <p class="warning">利益披露 · {item.disclosure}</p>}
+        </article>)}
+      </section>)}
+      {!deals.length && <p class="empty">本期暂无资源，可稍后再来或浏览文章。</p>}
+    </div>
+  </div>
+</Site>
+<style>
+  h1 { display: flex; align-items: center; gap: .8rem; }
+  h1 :global(svg) { color: var(--accent); }
+  .page-heading { margin-bottom: 1.35rem; }
+  .callout { font-size: .9rem; padding-block: .65rem; margin-bottom: 1.5rem; }
+  section, nav { margin-top: 2rem; }
+  article { padding-block: 1.25rem; border-bottom: 1px solid var(--line); }
+  article .meta { margin-block: .75rem; }
+  article p { line-height: 1.9; }
+</style>

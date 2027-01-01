@@ -1,0 +1,19 @@
+---
+import Site from '../../layouts/Site.astro'
+import { authors, items } from '../../lib/site.ts'
+import Icon from '../../components/Icon.astro'
+---
+<Site title="作者归档">
+  <div class="wrap page">
+    <div class="page-heading"><h1>作者归档</h1><a class="row-link" href="/article/">文章归档<Icon name="arrow"/></a></div>
+    {Array.from(authors, ([id, name]) => <a class="author" href={'/author/' + id}>
+      <strong>{name}</strong><span>{id === 'founder' ? '潮迹创始人 · ' : ''}{items.filter(item => item.author_id === id).length} 篇署名内容</span><Icon name="arrow"/>
+    </a>)}
+    {!authors.size && <p class="empty">本期暂无署名内容。</p>}
+  </div>
+</Site>
+<style>
+  .author { display: flex; align-items: center; gap: 1rem; padding-block: 1.6rem; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  strong { font-size: 1.25rem; }
+  span { color: var(--muted); margin-right: auto; }
+</style>

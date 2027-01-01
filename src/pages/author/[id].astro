@@ -1,0 +1,40 @@
+---
+import Site from '../../layouts/Site.astro'
+import StoryList from '../../components/StoryList.astro'
+import Icon from '../../components/Icon.astro'
+import Share from '../../components/Share.astro'
+import { authors, items, demo } from '../../lib/site.ts'
+export function getStaticPaths() {
+  return Array.from(authors, ([id, name]) => ({ params: { id }, props: { name } }))
+}
+const id = Astro.params.id
+const { name } = Astro.props
+const entries = items.filter(item => item.author_id === id)
+const founder = id === 'founder'
+const intro = founder ? '潮迹创始人，记录产品设计、独立开发与阅读体验。' : '在潮迹发布的署名内容与修订。'
+---
+<Site title={name + '的专栏'} canonical={'/author/' + id} description={intro}>
+  <div class="wrap page">
+    <a class="back-link" href="/author/"><Icon name="back"/>作者归档</a>
+    <div class="split">
+      <section>
+        <div class="page-heading"><div><h1>{name}</h1><p>{demo ? '合成身份 · ' : ''}{intro}</p></div></div>
+        <div class="section-heading"><h2>署名内容</h2><span class="meta">{entries.length} 篇</span></div>
+        <StoryList stories={entries} slotName="column_top"/>
+      </section>
+      <aside>
+        {founder && <>
+          <div class="section-heading"><h2>参与项目</h2></div>
+          <a class="row-link" href="/">潮迹 · 跨平台资讯阅读器<Icon name="arrow"/></a>
+          <a class="row-link" href="/deals/">福利雷达 · 免费资源目录<Icon name="arrow"/></a>
+          <a class="row-link" href="/developers/">开源协作与开发者文档<Icon name="arrow"/></a>
+        </>}
+        <div class="actions"><Share/><a href="/rss.xml" class="row-link"><Icon name="rss"/>订阅全站 RSS</a></div>
+      </aside>
+    </div>
+  </div>
+</Site>
+<style>
+  aside .row-link { display: flex; justify-content: space-between; }
+  .actions { margin-top: 1.5rem; }
+</style>

@@ -1,0 +1,112 @@
+---
+import Site from '../../layouts/Site.astro'
+import Icon from '../../components/Icon.astro'
+import { deals, releases } from '../../lib/site.ts'
+import { route } from '../../lib/protocol.ts'
+import { platforms, platformKeys } from '../../lib/platforms.ts'
+import type { Release } from '../../lib/publication.ts'
+export function getStaticPaths() {
+  return [{ params: { id: undefined } }, ...deals.map(item => ({ params: { id: item.id } }))]
+}
+const selected = deals.find(item => item.id === Astro.params.id)
+const lastFirst = (left: Release, right: Release) => right.released.localeCompare(left.released)
+const versions = releases.toSorted(lastFirst)
+---
+<Site title="获取潮迹" description="查看你的设备能否安装潮迹，按平台、架构与渠道查找版本、校验信息、源码和升级帮助。" canonical="/download/" noindex={!!selected}>
+  <div class="wrap page">
+    {selected && <a class="back-link" href={route(selected)}><Icon name="back"/>返回 {selected.title}</a>}
+    <div class="page-heading"><div><h1>获取潮迹</h1><p>按设备查看安装方式、版本记录和更新说明。</p></div></div>
+    <div class="install-layout">
+      <nav aria-label="平台选择">
+        {platformKeys.map(key => <a href={'#' + key} data-platform={key}>{platforms[key].name}</a>)}
+      </nav>
+      <div class="systems">
+        <p class="recommendation" role="status" hidden></p>
+        {platformKeys.map(key => {
+          const group = versions.filter(release => release.platform === key)
+          const publicEntry = group.find(entry => entry.state === 'public')
+          const state = publicEntry ? '可安装' : key === 'harmony' ? '实验适配' : group[0]?.state === 'test' ? '仅供测试' : group[0]?.state === 'removed' ? '已撤下' : '尚未开放'
+          const arches = Array.from(new Set(group.map(entry => entry.arch)))
+          return <section class="system" id={key} tabindex="-1">
+            <div class="section-heading"><h2>{platforms[key].name}</h2><span class:list={['status']} data-state={publicEntry ? 'verified' : 'pending'}>{state}</span></div>
+            <p>{platforms[key].guide}</p>
+            {!group.length && <p class="muted">此平台暂无通过核验的正式渠道与系统版本要求。你可以继续使用网页版。</p>}
+            {arches.length > 0 && <nav class="arches" aria-label={platforms[key].name + ' 架构'}>
+              {arches.map((arch, index) => <a class="button outline" href={'#' + key + '-' + index}>{arch}</a>)}
+            </nav>}
+            {arches.map((arch, index) => <div class="arch" id={key + '-' + index}>
+              <h3>{arch} · 版本与更新记录</h3>
+              {group.filter(release => release.arch === arch).map((entry, versionIndex) => <details open={versionIndex === 0 || entry === publicEntry}>
+                <summary>
+                  {entry.version} · {entry.released} · {entry.channel === 'direct' ? '官网直装' : '商店渠道'} ·
+                  {entry.state === 'public' ? '已核验' : entry.state === 'removed' ? '已撤下' : '仅供测试'}
+                </summary>
+                <p>系统要求 · {entry.requirements}</p>
+                <p>更新内容 · {entry.notes}</p>
+                {entry.state === 'public' ? <>
+                  <p>安装 · {entry.install}</p><p>升级 · {entry.upgrade}</p>
+                  <p>签名状态 · {entry.signature}</p>
+                  {entry.package && <p>安装包 SHA-256 <code>{entry.package.sha256}</code></p>}
+                  <p>对应源码 · {entry.license} · <code>{entry.commit}</code></p>
+                  <p>源码 SHA-256 <code>{entry.source.sha256}</code></p>
+                  <div class="actions">
+                    {entry.package ? <a class="button primary" href={entry.package.url}><Icon name="download"/>下载 {entry.arch} · {entry.version}</a> :
+                      <a class="button primary" href={entry.store} rel="noreferrer">前往 {new URL(entry.store!).hostname}<Icon name="up"/></a>}
+                    <a class="button outline" href={entry.source.url}>下载对应源码</a>
+                  </div>
+                </> : <p class="warning">{entry.reason}</p>}
+              </details>)}
+            </div>)}
+            <a class="row-link" href={selected ? route(selected) : '/article/'}>{selected ? '返回原资源 · 修订 ' + selected.revision : '继续网页阅读'}<Icon name="arrow" size={16}/></a>
+          </section>
+        })}
+        <details class="help">
+          <summary>如何核对下载文件？</summary>
+          <p>请将文件摘要与对应版本的 SHA-256 逐字比较。摘要不同请停止安装，并从原渠道重新获取。</p>
+          <p>Windows PowerShell</p><pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath '文件路径'</code></pre>
+          <p>macOS</p><pre><code>shasum -a 256 '文件路径'</code></pre>
+          <p>Linux</p><pre><code>sha256sum '文件路径'</code></pre>
+        </details>
+      </div>
+    </div>
+  </div>
+</Site>
+<script>
+  import { detectPlatform, platformKeys, platforms } from '../../lib/platforms.ts'
+  const suggested = detectPlatform(navigator.userAgent, navigator.maxTouchPoints)
+  const notice = document.querySelector<HTMLElement>('.recommendation')!
+  notice.hidden = false
+  notice.textContent = suggested ? '根据当前设备建议查看 ' + platforms[suggested].name + '，也可以选择其他平台。' : '暂时无法识别设备，请手动选择平台。'
+  const tabs = [...document.querySelectorAll<HTMLAnchorElement>('[data-platform]')]
+  function select() {
+    const id = location.hash.slice(1).split('-')[0]
+    const selected = platformKeys.find(key => key === id) ?? suggested
+    for (const tab of tabs) {
+      const panel = document.getElementById(tab.dataset.platform!)!
+      panel.hidden = !!selected && tab.dataset.platform !== selected
+      if (tab.dataset.platform === selected) tab.setAttribute('aria-current', 'location')
+      else tab.removeAttribute('aria-current')
+    }
+  }
+  select()
+  window.addEventListener('hashchange', select)
+  for (const tab of tabs) tab.addEventListener('click', () => { document.getElementById(tab.dataset.platform!)!.hidden = false })
+</script>
+<style>
+  .install-layout { display: grid; grid-template-columns: minmax(11rem, 1fr) minmax(0, 3fr); gap: 5vw; }
+  .install-layout > nav { display: flex; flex-direction: column; gap: .4rem; }
+  .install-layout > nav a { padding: .85rem 1.35rem; border-radius: .55rem; font-weight: 620; color: var(--ink); }
+  .install-layout > nav a[aria-current], .install-layout > nav a:hover { color: var(--accent); background: var(--pale); }
+  .system { margin-bottom: 2.7rem; }
+  p { margin-block: .9rem; }
+  .recommendation { margin: 0 0 1.4rem; background: var(--surface); padding: 1rem; color: var(--accent); }
+  .arches { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .arch { margin: 2rem 0 1rem; }
+  details { border-top: 1px solid var(--line); padding-block: .75rem; }
+  .help summary { color: var(--accent); }
+  @media(max-width: 43rem) {
+    .install-layout { grid-template-columns: minmax(0, 1fr); }
+    .install-layout > nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .install-layout > nav a { text-align: center; padding: .7rem .35rem; }
+  }
+</style>

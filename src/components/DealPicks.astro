@@ -1,0 +1,37 @@
+---
+import type { DealCard } from '../lib/protocol.ts'
+import { route } from '../lib/protocol.ts'
+import { cost, dateTime, payment, renewal } from '../lib/benefits.ts'
+import Status from './Status.astro'
+import Icon from './Icon.astro'
+import Mark from './Mark.astro'
+interface Props { offers: DealCard[], title?: string }
+const { offers, title = '福利雷达' } = Astro.props
+---
+<section>
+  <div class="section-heading">
+    <h2><Icon name="radar" size={24}/>{title}</h2>
+    <a href="/deals/">全部资源<Icon name="arrow" size={16}/></a>
+  </div>
+  {offers.map(item => <article>
+    <Mark category={item.deal.category}/>
+    <div>
+      <div class="meta"><Status deal={item.deal}/><span>{item.deal.cycle || '周期未知'}</span></div>
+      <h3><a href={route(item)}>{item.title}</a></h3>
+      <p>{cost(item.deal)} · {payment(item.deal.payment_required)} · {renewal(item.deal.auto_renew)}</p>
+      <p>{item.deal.conditions}</p>
+      {item.deal.ends_at && <p>截止 {dateTime(item.deal.ends_at)} UTC+8</p>}
+      {item.disclosure && <p class="warning">{item.disclosure}</p>}
+    </div>
+  </article>)}
+  {!offers.length && <p class="empty">本期暂无收录。</p>}
+</section>
+<style>
+  article { display: flex; gap: .95rem; align-items: flex-start; padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+  h3 { margin-block: .4rem; font-size: 1.09rem; line-height: 1.55; }
+  h3 a { color: var(--ink); }
+  h3 a:hover { color: var(--accent); }
+  .meta { gap: .85rem; }
+  p { font-size: .86rem; color: var(--muted); margin-top: .25rem; }
+  p.warning { color: var(--warm); }
+</style>

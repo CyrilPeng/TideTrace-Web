@@ -2,7 +2,16 @@
 
 [潮迹主仓库](https://github.com/CyrilPeng/TideTrace)的官网与福利雷达。这里维护面向浏览器的公开站点，与 Flutter 客户端共享品牌设计语言，布局和交互针对浏览器独立设计。
 
-当前处于规划阶段。本站尚未实现，不包含可部署程序或真实内容库。
+当前已有可构建的 Astro + Vue 合成候选站点，包含官网、文章、事件、作者、下载指引和可独立使用的福利雷达。默认构建只使用离线样刊，不包含真实内容库，也尚未部署到正式域名。
+
+## 本地原型
+
+```sh
+npm ci
+npm run dev
+```
+
+静态候选验证使用 `npm test`、`npm run check`、`npm run build`、`npm run test:site` 和 `npm run test:browser`。`npm run preview` 可预览已构建站点。生产发布必须从审核通过的公开输入构建，不能将 `demo` 样刊当作真实权益或新闻。
 
 ## 14.1 · 与 App 联合首发
 

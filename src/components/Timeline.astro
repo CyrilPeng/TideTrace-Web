@@ -1,0 +1,75 @@
+---
+import { dateTime } from '../lib/benefits.ts'
+import type { Card } from '../lib/protocol.ts'
+import { detailOf } from '../lib/site.ts'
+import References from './References.astro'
+interface Props { item: Card }
+const { item } = Astro.props
+const nodes = detailOf(item).timeline!.toSorted((left, right) => Date.parse(right.at) - Date.parse(left.at))
+---
+<section id="timeline" data-event={item.id} data-revision={item.revision}>
+  <div class="section-heading"><h2>事件时间线</h2><span class="meta">{nodes.length} 个节点 · UTC+8</span></div>
+  <p class="label" data-changes role="status"></p>
+  <ol>
+    {nodes.map((node, index) => <li id={'node-' + node.id} data-node={node.id} data-version={node.revision} data-at={node.at}>
+      <div class="meta">
+        {index === 0 && <strong class="label">最新</strong>}
+        <time datetime={node.at}>{dateTime(node.at)}</time><span>修订 {node.revision}</span><strong class="warning" data-delta></strong>
+      </div>
+      <h3><a href={'#node-' + node.id}>{node.title}</a></h3>
+      <p>{node.text}</p>
+      <References entries={node.references}/>
+    </li>)}
+  </ol>
+  <button class="button outline" type="button" hidden>记下本次阅读进度</button>
+</section>
+<script>
+  const timeline = document.querySelector<HTMLElement>('[data-event]')
+  if (timeline) initializeTimeline(timeline)
+  function initializeTimeline(timeline: HTMLElement) {
+  const nodes = [...timeline.querySelectorAll<HTMLElement>('[data-node]')]
+  const button = timeline.querySelector('button')!
+  const status = timeline.querySelector<HTMLElement>('[data-changes]')!
+  const key = 'tide-event-' + timeline.dataset.event
+  const current = Object.fromEntries(nodes.map(node => [node.dataset.node!, Number(node.dataset.version)]))
+  const revision = Number(timeline.dataset.revision)
+  button.hidden = false
+  try {
+    const previous = JSON.parse(localStorage.getItem(key) || 'null')
+    if (previous?.revision < revision) {
+      let count = 0
+      for (const node of nodes) {
+        const id = node.dataset.node!
+        const prior = previous.nodes[id]
+        if (prior >= current[id]!) continue
+        const change = prior ? '已修订' : Date.parse(node.dataset.at!) > previous.latest ? '新增进展' : '补录背景'
+        node.querySelector<HTMLElement>('[data-delta]')!.textContent = change
+        count++
+      }
+      if (count) status.textContent = '自上次阅读后，' + count + ' 个节点有变化。'
+    }
+  } catch {}
+  button.addEventListener('click', () => {
+    try {
+      localStorage.setItem(key, JSON.stringify({ revision, nodes: current, latest: Date.parse(nodes[0]?.dataset.at ?? '') }))
+      status.textContent = '阅读进度已保存在此浏览器，复访时会标出变化。'
+      button.textContent = '已记录本次进度'
+    } catch {
+      status.textContent = '浏览器无法保存进度，仍可查看完整时间线。'
+    }
+  })
+  }
+</script>
+<style>
+  #timeline { margin-block: 2.25rem; }
+  ol { list-style: none; padding: 0 0 0 .65rem; margin-top: 1.8rem; }
+  li { position: relative; padding: 0 0 1.8rem 1.65rem; border-left: 2px solid var(--line); }
+  li:last-child { border-left-color: transparent; padding-bottom: .8rem; }
+  li::before { content: ''; position: absolute; top: .29rem; left: -.53rem; width: .7rem; height: .7rem; border: 2px solid var(--accent); border-radius: 50%; background: var(--bg); }
+  li:first-child::before { background: var(--accent); box-shadow: 0 0 0 5px var(--pale); }
+  li:target, li:target h3 a { color: var(--accent); }
+  h3 { margin-block: .48rem; }
+  h3 a { color: var(--ink); }
+  p { margin-top: .6rem; line-height: 1.85; font-size: 1.08rem; }
+  [data-changes] { font-size: .95rem; }
+</style>

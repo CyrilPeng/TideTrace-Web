@@ -1,0 +1,15 @@
+---
+import Site from '../../layouts/Site.astro'
+import StoryList from '../../components/StoryList.astro'
+import Icon from '../../components/Icon.astro'
+import { stories } from '../../lib/site.ts'
+---
+<Site title="文章归档" description="按频道查找潮迹原创、观点和简讯，核对署名、出处和修订。">
+  <div class="wrap page">
+    <div class="page-heading">
+      <div><h1>文章归档</h1><p>原创、观点与简讯 · 本期 {stories.length} 篇</p></div>
+      <div class="actions"><a href="/author/" class="row-link">按作者浏览<Icon name="arrow"/></a><a href="/rss.xml" class="button outline"><Icon name="rss"/>订阅 RSS</a></div>
+    </div>
+    <StoryList stories={stories} filter />
+  </div>
+</Site>

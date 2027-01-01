@@ -1,0 +1,21 @@
+---
+import Site from '../../layouts/Site.astro'
+import Reading from '../../components/Reading.astro'
+import { items, withdrawals } from '../../lib/site.ts'
+import { route, type Card, type Withdrawal } from '../../lib/protocol.ts'
+interface Props { item?: Card, removed?: Withdrawal }
+export function getStaticPaths() {
+  return [
+    ...items.map(item => ({ params: { section: route(item).split('/')[1]!, id: item.id }, props: { item } })),
+    ...withdrawals.entries.flatMap(removed => ['article', 'event', 'deals'].map(section => ({ params: { section, id: removed.id }, props: { removed } }))),
+  ]
+}
+const { item, removed } = Astro.props
+---
+<Site title={item?.title ?? '内容已撤回'} description={item?.summary ?? item?.title} canonical={item && route(item)} unavailable={!!removed} article={!!item}>
+  {item && <Reading item={item}/>}
+  {removed && <div class="wrap page">
+    <div class="page-heading"><div><h1>内容已撤回</h1><p>{removed.reason}</p></div></div>
+    <a href="/" class="button primary">返回本期精选</a>
+  </div>}
+</Site>

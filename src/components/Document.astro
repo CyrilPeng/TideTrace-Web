@@ -1,0 +1,32 @@
+---
+import type { Card } from '../lib/protocol.ts'
+import { detailOf, external } from '../lib/site.ts'
+import Icon from './Icon.astro'
+interface Props { item: Card }
+const { item } = Astro.props
+const { blocks } = detailOf(item)
+---
+<div class="prose">
+  {blocks.map((block, index) => {
+    if (block.type === 'heading') return <h2 id={'title-' + index}>{block.text}</h2>
+    if (block.type === 'quote') return <blockquote>{block.text}</blockquote>
+    if (block.type === 'code') return <pre><code>{block.text}</code></pre>
+    if (block.type === 'image' && block.url) return <figure>
+      {external(block.url) && <img src={block.url} alt={block.text} loading="lazy" referrerpolicy="no-referrer"/>}
+      <figcaption>{block.text}</figcaption>
+    </figure>
+    if (block.type === 'link' && block.url) return <p>
+      {external(block.url) && block.url !== item.deal?.claim_url ? <a href={block.url} target="_blank" rel="noreferrer">{block.text} <Icon name="up" size={16}/></a> : block.text}
+      <span class="meta">{new URL(block.url).hostname}</span>
+    </p>
+    return <p>{block.text}</p>
+  })}
+</div>
+<style>
+  .prose { font-size: clamp(1.065rem,1.36vw,1.175rem); line-height: 1.94; max-width: 40em; }
+  .prose > * { margin-block: 1.25rem; }
+  h2 { font-size: 1.42em; margin-top: 1.9em !important; }
+  blockquote { font: 620 1.18em/1.85 var(--serif); padding: .75rem 1.5rem; border-left: 3px solid var(--accent); color: var(--accent); margin-block: 2rem !important; }
+  figcaption { color: var(--muted); font-size: .85rem; text-align: center; }
+  a { text-decoration: underline; }
+</style>

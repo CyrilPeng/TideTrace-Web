@@ -1,0 +1,131 @@
+---
+import type { DealCard } from '../lib/protocol.ts'
+import { capability, compatibility, cost, dateTime, payment, renewal } from '../lib/benefits.ts'
+import { demo, supported } from '../lib/site.ts'
+import Status from './Status.astro'
+import Icon from './Icon.astro'
+interface Props { item: DealCard }
+const { item } = Astro.props
+const { deal } = item
+const history = deal.history?.toSorted((left, right) => Date.parse(right.at) - Date.parse(left.at)) ?? []
+const isApi = deal.capabilities?.includes('api')
+const fields = [
+  ['适用地区', deal.region], ['平台', deal.platform], ['实际费用', cost(deal)],
+  ['绑卡要求', payment(deal.payment_required)], ['续费', renewal(deal.auto_renew)],
+  ['活动截止', deal.ends_at ? dateTime(deal.ends_at) + ' UTC+8' : '未设固定截止'],
+  ['人工核实', deal.verified_at ? dateTime(deal.verified_at) + ' UTC+8' : '尚未核实'],
+  ['核实有效至', dateTime(deal.valid_until) + ' UTC+8'],
+  ['自动检查', deal.checked_at ? dateTime(deal.checked_at) + ' UTC+8' : '无记录'],
+]
+const host = deal.claim_url && new URL(deal.claim_url).hostname
+const timing = { verified_at: deal.verified_at, valid_until: deal.valid_until, ends_at: deal.ends_at, status: deal.status }
+---
+<section class="terms" id="terms" aria-labelledby="terms-title">
+  <div class="topline">
+    <h2 id="terms-title">{deal.quota || '额度未披露'} <small>{deal.cycle || '周期未知'}</small></h2>
+    <Status deal={deal}/>
+  </div>
+  <p>{deal.conditions}</p>
+  <dl>{fields.map(([field, value]) => <div><dt>{field}</dt><dd>{value}</dd></div>)}</dl>
+  {deal.auto_renew && <p class="callout"><strong>自动续费</strong>请先核对续费金额、扣款日与取消方式。{demo && '本演示未提供实际月费。'}</p>}
+  {item.disclosure && <p class="callout"><strong>利益披露</strong>{item.disclosure}</p>}
+  <div class="access" data-access={JSON.stringify(timing)} data-claim={!demo && deal.status === 'verified' ? deal.claim_url : undefined}>
+    {host && <p class="muted">提供方 · {item.publisher}　{host}</p>}
+    <p role="status">{demo ? '合成演示，无法实际领取。' : '时效尚未确认，请先核对条件与出处。'}</p>
+    <button type="button" class="button primary" hidden>{demo ? '预览申请流程' : '前往提供方'}<Icon name={demo ? 'arrow' : 'up'}/></button>
+    {demo && <div class="preview" hidden>
+      <h3>申请流程演示</h3><p>前往 {host} 前，核对地区与账号资格，再确认付款与续费条件。</p>
+      <p>当前为合成样刊，未跳转或发起申请。</p>
+    </div>}
+  </div>
+</section>
+<section class="connect">
+  <h2>在潮迹中跟踪变化</h2>
+  <p>在应用里打开同一资源后，可自行决定是否关注或接收提醒。</p>
+  <div class="actions" data-handoff={supported.join(',')} data-item={item.id}>
+    <a class="button outline" href={'/download/' + item.id}><Icon name="phone"/>查看安装方式</a>
+    <span role="status"></span>
+  </div>
+</section>
+{(deal.category === 'ai' || deal.capabilities?.length || deal.protocols?.length) && <section id="capabilities">
+  <h2>能力与接入</h2>
+  <p>{deal.capabilities?.map(capability).join(' · ') || '用途未明确'}</p>
+  {(deal.category === 'ai' || isApi) && <>
+    <p class="label">{isApi ? '含 API 额度' : deal.capabilities?.includes('web') ? '仅列出网页权益，未确认 API 额度' : 'API 资格待核实'}</p>
+    <p>接口协议 · {deal.protocols?.join('、') || '未提供'}</p>
+    <p class="muted">模型、速率和并发限制以提供方公布的方案为准，本站暂无独立验证记录。</p>
+    {deal.compatibility?.length ? deal.compatibility.map(record => <p>{record.task === 'theme_generation' ? '潮迹工坊 · 主题生成' : record.task} · {compatibility(record.status)}</p>) : <p>潮迹任务兼容性 · 资料不足</p>}
+  </>}
+</section>}
+<section id="history">
+  <h2>条件变更记录</h2>
+  {history.length ? <ol>{history.map(entry => <li><time datetime={entry.at}>{dateTime(entry.at)} UTC+8</time>{entry.text}</li>)}</ol> : <p class="muted">本期没有公开的变更记录。</p>}
+</section>
+<script>
+  import { currentTime, observeTime, refreshTime } from '../scripts/time.ts'
+  import { dealState, states, type Timing } from '../lib/benefits.ts'
+  import { detectPlatform } from '../lib/platforms.ts'
+  const access = document.querySelector<HTMLElement>('[data-access]')
+  if (access) initializeAccess(access)
+  function initializeAccess(access: HTMLElement) {
+  const timing: Timing = JSON.parse(access.dataset.access!)
+  const trigger = access.querySelector('button')!
+  const message = access.querySelector<HTMLElement>('[role=status]')!
+  const preview = access.querySelector<HTMLElement>('.preview')
+  const claim = access.dataset.claim
+  const demo = document.documentElement.dataset.demo === 'yes'
+  function update(now: number) {
+    const state = dealState(timing, now)
+    trigger.hidden = state !== 'verified' || (!demo && !claim)
+    if (preview && trigger.hidden) preview.hidden = true
+    const blocked = state === 'verified' ? '' : states[state] + '，申请入口已停用。'
+    message.textContent = (demo ? '演示资源，无法实际领取。' : '') + blocked
+  }
+  observeTime(update, [timing.ends_at, timing.valid_until, timing.verified_at])
+  trigger.addEventListener('click', async () => {
+    trigger.disabled = true
+    await refreshTime()
+    trigger.disabled = false
+    if (dealState(timing, currentTime()) !== 'verified' || !trigger.isConnected) return
+    if (demo && preview) {
+      preview.hidden = !preview.hidden
+      trigger.setAttribute('aria-expanded', String(!preview.hidden))
+    } else if (claim && new URL(claim).protocol === 'https:') {
+      location.assign(claim)
+    }
+  })
+  const handoff = document.querySelector<HTMLElement>('[data-handoff]')!
+  const platform = detectPlatform(navigator.userAgent, navigator.maxTouchPoints)
+  if (platform && handoff.dataset.handoff?.split(',').includes(platform)) {
+    const open = document.createElement('a')
+    const note = handoff.querySelector('span')!
+    open.href = 'tidetrace://deals/' + handoff.dataset.item
+    open.textContent = '在潮迹打开'
+    open.className = 'button primary'
+    open.addEventListener('click', () => {
+      note.textContent = '若未能唤起应用，可继续在此页阅读，或查看安装方式。'
+    })
+    handoff.prepend(open)
+  }
+  }
+</script>
+<style>
+  section { margin: 2.5rem 0; }
+  section h2 { font-size: 1.45rem; margin-bottom: .8rem; }
+  section p + p { margin-top: .55rem; }
+  .terms { margin-top: 1.7rem; background: var(--surface); border-top: 3px solid var(--accent); padding: clamp(1.1rem, 2.5vw, 2rem); }
+  .topline { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .7rem; align-items: center; margin-bottom: 1rem; }
+  .topline h2 { color: var(--accent); font-size: clamp(1.6rem, 2.7vw, 2.3rem); margin: 0; }
+  small { font-size: .95rem; color: var(--muted); }
+  dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 11rem),1fr)); gap: 1.15rem; margin-block: 1.4rem; }
+  dt { font-size: .83rem; color: var(--muted); }
+  dd { font-size: .96rem; font-weight: 600; }
+  .access { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 1.45rem; font-size: .91rem; }
+  .access button, .connect .actions, .preview { margin-top: 1rem; }
+  .preview { background: var(--bg); padding: 1rem; }
+  .preview h3 { font-size: 1.1rem; margin-bottom: .5rem; }
+  .actions span { font-size: .9rem; color: var(--muted); }
+  ol { padding: 0; list-style: none; }
+  li { display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding-block: 1rem; border-top: 1px solid var(--line); }
+  time { color: var(--muted); font-size: .89rem; }
+</style>

@@ -1,0 +1,104 @@
+---
+import { kinds, detailOf, channelName, home } from '../lib/site.ts'
+import { dateTime } from '../lib/benefits.ts'
+import { route, type Card } from '../lib/protocol.ts'
+import Icon from './Icon.astro'
+interface Props { stories: Card[], slotName?: 'home_lead' | 'column_top', filter?: boolean }
+const { stories, slotName, filter = false } = Astro.props
+const channels = home.channels.filter(channel => stories.some(item => item.channel === channel.id))
+---
+<div data-stories>
+  {filter && <div class="story-filters" hidden>
+    <div class="topics" role="group" aria-label="按频道浏览">
+      <button type="button" data-topic="" aria-pressed="true">全部</button>
+      {channels.map(channel => <button type="button" data-topic={channel.id} aria-pressed="false">{channel.title}</button>)}
+    </div>
+    <label><Icon name="search" size={17}/><input type="search" aria-label="搜索文章" placeholder="搜索文章、作者" /></label>
+  </div>}
+  <div class="stories">
+    {stories.map(item => {
+      const detail = detailOf(item)
+      const placements = home.placements.filter(placement => placement.slot === slotName && placement.item_id === item.id)
+      const sources = new Set(detail.references.concat(detail.timeline?.flatMap(entry => entry.references) ?? []).map(source => new URL(source.url).hostname))
+      const latest = detail.timeline?.toSorted((left, right) => Date.parse(right.at) - Date.parse(left.at))[0]
+      return <article data-story={item.channel} data-tags={item.tags?.join(' ')} class:list={{event: item.kind === 'event'}}>
+        <div class="meta">
+          {placements.map(placement => <span class="placement" hidden data-placement={JSON.stringify(placement)}>{placement.label}</span>)}
+          <span class="label">{item.kind === 'event' && <Icon name="timeline" size={16}/>} {kinds[item.kind]} · {channelName(item.channel)}</span>
+          <span>{item.byline ?? item.publisher}</span>
+          <time datetime={item.updated_at}>{dateTime(item.updated_at)}</time>
+          {item.ai_assisted && <span>AI 辅助整理</span>}
+        </div>
+        <h3><a href={route(item)}>{item.title}</a></h3>
+        {item.summary && <p>{item.summary}</p>}
+        {item.disclosure && <p class="warning">利益披露 · {item.disclosure}</p>}
+        {latest && <div class="latest">
+          <span>最新进展</span><a href={route(item) + '#node-' + latest.id}>{latest.title}</a>
+          <small>{detail.timeline?.length} 个节点 · {sources.size} 个来源域名</small>
+        </div>}
+      </article>
+    })}
+  </div>
+  <p class="empty" role="status" hidden={stories.length > 0}>没有符合条件的文章。请尝试其他关键词或频道。</p>
+</div>
+<script>
+  for (const section of document.querySelectorAll<HTMLElement>('[data-stories]')) {
+    const controls = section.querySelector<HTMLElement>('.story-filters')
+    if (!controls) continue
+    controls.hidden = false
+    const search = controls.querySelector('input')!
+    const topics = controls.querySelectorAll('button')
+    const rows = section.querySelectorAll<HTMLElement>('[data-story]')
+    const empty = section.querySelector<HTMLElement>('.empty')!
+    const state = history.state?.articles
+    let current = state?.topic ?? ''
+    search.value = state?.query ?? ''
+    function apply() {
+      const query = search.value.toLocaleLowerCase().trim()
+      let matches = 0
+      for (const topic of topics) topic.setAttribute('aria-pressed', String(topic.dataset.topic === current))
+      for (const row of rows) {
+        const text = [row.textContent, row.dataset.tags].join(' ').toLocaleLowerCase()
+        row.hidden = (!!current && current !== row.dataset.story) || !text.includes(query)
+        if (!row.hidden) matches++
+      }
+      empty.hidden = matches > 0
+      history.replaceState({ ...history.state, articles: { topic: current, query: search.value } }, '')
+    }
+    search.addEventListener('input', apply)
+    for (const topic of topics) topic.addEventListener('click', () => {
+      current = topic.dataset.topic
+      apply()
+    })
+    apply()
+  }
+</script>
+<style>
+  .stories { display: flex; flex-direction: column; }
+  article { border-bottom: 1px solid var(--line); padding-block: 1.55rem; }
+  article.promoted { order: -1; }
+  h3 { margin: .5rem 0; font-size: clamp(1.2rem, 1.65vw, 1.44rem); }
+  .event h3, .promoted h3 { font-size: clamp(1.4rem, 2.15vw, 1.9rem); }
+  h3 a { color: var(--ink); display: inline-block; }
+  h3 a:hover { color: var(--accent); }
+  p { color: var(--muted); line-height: 1.8; }
+  .meta { gap: .25rem .9rem; font-size: .825rem; }
+  .placement { color: var(--warm); font-weight: 650; }
+  .latest { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .85rem; margin-top: .95rem; font-size: .9rem; }
+  .latest span { display: inline-flex; align-items: center; gap: .45rem; font-size: .8rem; color: var(--accent); font-weight: 620; }
+  .latest span::before { content: ''; height: 8px; width: 8px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 0 4px var(--pale); margin-inline: 4px; }
+  .latest small { margin-left: auto; color: var(--muted); font-size: .8rem; }
+  .topics, .story-filters { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+  .story-filters { justify-content: space-between; padding-block: .9rem; border-bottom: 1px solid var(--line); }
+  button { min-width: 48px; min-height: 48px; padding-inline: .85rem; border-radius: .55rem; color: var(--muted); }
+  button[aria-pressed=true], button:hover { background: var(--pale); color: var(--hover); }
+  label { display: flex; align-items: center; position: relative; color: var(--muted); }
+  label :global(svg) { position: absolute; left: .85rem; }
+  label input[type=search] { padding-left: 2.5rem; max-width: 16rem; }
+  @media(max-width: 38rem) {
+    .topics { gap: .3rem; }
+    button { padding-inline: .55rem; }
+    label, label input[type=search] { width: 100%; max-width: none; }
+    .latest small { width: 100%; }
+  }
+</style>

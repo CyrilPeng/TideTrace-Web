@@ -1,0 +1,67 @@
+---
+import Site from '../layouts/Site.astro'
+import Icon from '../components/Icon.astro'
+import { api, demo, domain, manifest, items, home } from '../lib/site.ts'
+import { route } from '../lib/protocol.ts'
+const github = 'https://github.com/CyrilPeng/TideTrace'
+const docs = demo ? github + '/tree/main/docs' : 'https://docs.' + domain
+const market = demo ? github + '-Plugins' : 'https://plugins.' + domain
+const endpoints = [
+  { path: '/v1/manifest.json', name: '读取当前批次与发布时间' },
+  { path: manifest.withdrawals, name: '优先处理累积撤回记录' },
+  { path: manifest.home, name: '核对同一批次的公开索引' },
+]
+const sample = items.find(item => item.kind === 'deal') ?? items[0]
+if (sample) endpoints.push({ path: '/v1/items/' + sample.id + '/' + sample.revision + '.json', name: '读取指定修订的详情与出处' })
+const resources = [
+  ['开发者文档', docs], ['公开读取协议', github + '/blob/main/docs/04-protocol.md'],
+  ['第三方源编写指南', github + '/blob/main/docs/07-plugin-ecosystem.md'],
+  ['合成样刊与 JSON Schema', github + '/tree/main/contracts/v1'],
+  ['客户端协作仓库', github], ['网站协作仓库', github + '-Web'],
+  [demo ? '功能插件市场 · 协作仓库' : '官方功能插件市场', market],
+] as const
+---
+<Site title="开发者" description="潮迹 v1 公开读取协议、合成样例、Source SDK、Plugin SDK 与协作入口。">
+  <div class="wrap page">
+    <div class="page-heading"><div><h1>开发者</h1><p>从公开快照开始，验证你的阅读器、扩展源或功能插件。</p></div></div>
+    <div class="split">
+      <div>
+        <section>
+          <div class="section-heading"><h2><Icon name="api"/>公开读取 API</h2><span class="meta">v1 · 第 {manifest.sequence} 期</span></div>
+          <p>{demo ? '点击下列路径可在本站查看合成快照。示例读取域名 ' + api + ' 仅供说明。' : '公开端点 ' + api + ' 仅支持 HTTPS GET，无需账号。'}</p>
+          {endpoints.map(entry => <a class="endpoint" href={(demo ? '' : api) + entry.path}>
+            <code>GET {entry.path}</code><span>{entry.name} <Icon name="arrow" size={16}/></span>
+          </a>)}
+          {sample && <>
+            <h3>核对同一条内容</h3>
+            <pre><code>{JSON.stringify({ sequence: manifest.sequence, edition_id: home.edition_id, id: sample.id, revision: sample.revision, kind: sample.kind }, null, 2)}</code></pre>
+            <a class="row-link" href={route(sample)}>查看对应网页<Icon name="arrow"/></a>
+          </>}
+          <p class="muted">只解析同源索引。先应用撤回，再核对批次与详情修订。清单未变化时，仍需重新检查福利时效。</p>
+        </section>
+        <section>
+          <div class="section-heading"><h2>扩展开发</h2></div>
+          <h3>Source SDK · 内容源</h3>
+          <p>用相同的合成样例验证声明式 JSON 与受限脚本，核对分页、字段缺失和访问域限制。第三方内容源由作者独立维护。</p>
+          <a class="row-link" href={github + '/blob/main/docs/07-plugin-ecosystem.md'}>阅读 Source SDK 与来源规范<Icon name="up" size={16}/></a>
+          <h3>Plugin SDK · 功能插件</h3>
+          <p>在隔离环境验证最小权限、版本兼容与异常回退。正式市场仅接收经审核的功能插件，开发者可在本地预览自己的项目。</p>
+          <a class="row-link" href={github + '/blob/main/docs/07-plugin-ecosystem.md'}>查阅 Plugin SDK 与审核流程<Icon name="up" size={16}/></a>
+        </section>
+      </div>
+      <aside>
+        <div class="section-heading"><h2>文档与协作</h2></div>
+        {resources.map(([name, address]) => <a class="resource" href={address} rel="noreferrer" target="_blank">
+          <strong>{name}</strong><span>{new URL(address).hostname} <Icon name="up" size={15}/></span>
+        </a>)}
+      </aside>
+    </div>
+  </div>
+</Site>
+<style>
+  p { margin-block: 1rem; }
+  h3 { margin: 2rem 0 .7rem; }
+  section { margin-bottom: 3.5rem; }
+  .endpoint, .resource { display: flex; flex-direction: column; gap: .28rem; padding-block: .92rem; border-bottom: 1px solid var(--line); }
+  .endpoint span, .resource span { color: var(--muted); font-size: .89rem; }
+</style>

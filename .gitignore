@@ -1,0 +1,8 @@
+node_modules/
+.astro/
+dist/
+.web-checks/
+.env
+.env.*
+*.local.json
+npm-debug.log*
