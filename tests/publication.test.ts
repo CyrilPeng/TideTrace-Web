@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, statSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { checkContent, loadSite, sha256, verifyReleases, type Publication, type Release } from '../src/lib/publication.ts'
 import { parseEdition, readWithdrawalState, type Edition } from '../src/lib/protocol.ts'
 
@@ -12,7 +14,7 @@ const config: Publication = {
   releases: [], feedback: false, previous: { sequence: 41, entries: [] },
   updates: { revision: 1, generatedAt: '2026-01-02T00:00:00Z' },
 }
-const release: Release = {
+const release = {
   platform: 'android', arch: 'arm64', version: '1.0.0', channel: 'direct', released: '2026-01-01',
   requirements: '测试系统', notes: '仅在单元测试中模拟', notesUrl: 'https://preview.invalid/download/',
   install: '安装核对', upgrade: '同渠道升级',
@@ -24,7 +26,7 @@ const release: Release = {
     sha256: sha256(readFileSync('contracts/v1/fixtures/cases.json')),
     size: statSync('contracts/v1/fixtures/cases.json').size,
   },
-}
+} satisfies Release
 
 test('默认仅演示，生产缺少输入、演示开关残留或未知模式均中止', () => {
   assert.equal(loadSite({}).demo, true)
@@ -73,4 +75,60 @@ test('核对本地替身文件摘要、渠道与源码，拒绝混包、错误�
   assert.throws(() => verify({ ...release, notesUrl: 'https://store.invalid/notes' }))
   assert.throws(() => verify({ ...release, notesUrl: 'https://preview.invalid/download/#android' }))
   verify({ ...release, state: 'removed', reason: '已停用' })
+})
+
+function localRelease() {
+  const parent = mkdtempSync(join(tmpdir(), 'tidetrace-publication-'))
+  const root = join(parent, 'release-input')
+  const files = join(root, 'files')
+  mkdirSync(files, { recursive: true })
+  writeFileSync(join(files, 'source.tar.gz'), bytes)
+  writeFileSync(join(files, 'package.zip'), readFileSync(release.package.file))
+  const entry = {
+    ...release,
+    source: { ...release.source, file: 'files/source.tar.gz' },
+    package: { ...release.package, file: 'files/package.zip' },
+  }
+  const verify = () => verifyReleases({ ...config, releases: [entry] }, root)
+  return { parent, root, files, entry, verify }
+}
+
+test('即使大小和摘要一致，包和源码也只能使用审核目录内的相对路径', () => {
+  for (const kind of ['package', 'source'] as const) {
+    const { parent, root, entry, verify } = localRelease()
+    verify()
+    const file = entry[kind]
+    const inside = join(root, file.file)
+    writeFileSync(join(parent, 'release-input.zip'), readFileSync(inside))
+    for (const name of ['../release-input.zip', '..\\release-input.zip', inside, 'C:\\release-input.zip']) {
+      file.file = name
+      assert.throws(verify, /路径越界/)
+    }
+  }
+})
+
+test('包和源码路径拒绝指向目录内外的中间符号链接或联接点', () => {
+  const { parent, root, files, entry, verify } = localRelease()
+  const outside = join(parent, 'release-input-other')
+  mkdirSync(outside)
+  writeFileSync(join(outside, 'source.tar.gz'), bytes)
+  symlinkSync(outside, join(root, 'external'), 'junction')
+  symlinkSync(files, join(root, 'internal'), 'junction')
+  entry.source.file = 'external/source.tar.gz'
+  assert.throws(verify, /符号链接|路径越界/)
+  entry.source.file = 'files/source.tar.gz'
+  entry.package.file = 'internal/package.zip'
+  assert.throws(verify, /符号链接/)
+})
+
+test('拒绝指向审核目录内普通文件的末端符号链接', context => {
+  const { root, files, entry, verify } = localRelease()
+  try {
+    symlinkSync(join(files, 'package.zip'), join(root, 'linked.zip'), 'file')
+  } catch (error) {
+    if (process.platform !== 'win32' || (error as NodeJS.ErrnoException).code !== 'EPERM') throw error
+    return context.skip('当前 Windows 用户无文件符号链接权限')
+  }
+  entry.package.file = 'linked.zip'
+  assert.throws(verify, /符号链接/)
 })

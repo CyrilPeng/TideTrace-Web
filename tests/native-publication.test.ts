@@ -1,22 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join, win32 } from 'node:path'
 import { generateNativePublication } from '../scripts/native-publication.ts'
 import { parsePublication, sha256, verifyReleases, type Publication } from '../src/lib/publication.ts'
 
-function fixture() {
+function fixture(version = '1.0.0') {
   const root = mkdtempSync(join(tmpdir(), 'tidetrace-native-'))
   const artifact = join(root, 'artifact')
   mkdirSync(artifact)
   const payload = join(artifact, 'tidetrace.zip')
   const source = join(artifact, 'source.tar.gz')
-  writeFileSync(payload, 'native package')
-  writeFileSync(source, 'corresponding source')
+  writeFileSync(payload, 'native package ' + version)
+  writeFileSync(source, 'corresponding source ' + version)
   const manifestPath = join(artifact, 'manifest.json')
   const manifest = {
-    platform: 'windows', version: '1.0.0', commit: 'a'.repeat(40),
+    platform: 'windows', version, commit: 'a'.repeat(40),
     run: 'https://github.com/CyrilPeng/TideTrace/actions/runs/123/attempts/1',
     file: 'tidetrace.zip', sha256: sha256(readFileSync(payload)), arch: 'x64', signing: 'release', device_verified: true,
   }
@@ -26,8 +26,8 @@ function fixture() {
     manifestSha256: sha256(readFileSync(manifestPath)), run: manifest.run, approved: true, deviceVerified: true,
     releasedAt: '2026-01-01T00:00:00Z', requirements: 'Windows 11', notes: '首个审核版本',
     notesUrl: 'https://preview.invalid/download/', install: '解压运行', upgrade: '整包替换',
-    signing: 'release', signature: '发布签名已验收', packageUrl: 'https://static.preview.invalid/1.0.0/tidetrace.zip',
-    source: { file: 'source.tar.gz', url: 'https://static.preview.invalid/1.0.0/source.tar.gz', sha256: sha256(readFileSync(source)) },
+    signing: 'release', signature: '发布签名已验收', packageUrl: 'https://static.preview.invalid/' + version + '/tidetrace.zip',
+    source: { file: 'source.tar.gz', url: 'https://static.preview.invalid/' + version + '/source.tar.gz', sha256: sha256(readFileSync(source)) },
     supportsDealLinks: true,
   }
   const reviewPath = join(artifact, 'release.review.json')
@@ -65,6 +65,99 @@ test('已审核 Native manifest 生成完整发布输入并复核本地包、源
   assert.ok(!body.includes('actions/runs'))
   assert.ok(!body.includes('deviceVerified'))
   assert.ok(!body.includes('manifestSha256'))
+})
+
+test('连续发布到不同目录后，新旧同名包和源码均可独立核对大小和摘要', () => {
+  const first = fixture()
+  const second = fixture('1.0.10')
+  const previous = options(first)
+  const next = { ...options(second), base: previous.output, revision: 3 }
+  const history = generateNativePublication(previous).releases[0]!
+  assert.equal(history.state, 'public')
+  generateNativePublication(next)
+  const directory = dirname(next.output)
+  const saved = parsePublication(JSON.parse(readFileSync(next.output, 'utf8')))
+  assert.equal(saved.updates.revision, 3)
+  assert.deepEqual(saved.releases.map(entry => entry.version), ['1.0.0', '1.0.10'])
+  for (const [index, input] of [first, second].entries()) {
+    const entry = saved.releases[index]!
+    assert.equal(entry.state, 'public')
+    for (const [file, original] of [[entry.package!, input.payload], [entry.source, input.source]] as const) {
+      const expected = readFileSync(original)
+      assert.ok(!win32.isAbsolute(file.file))
+      assert.ok(!file.file.includes('\\') && !file.file.split('/').includes('..'))
+      assert.equal(file.size, expected.length)
+      assert.equal(file.sha256, sha256(expected))
+      assert.deepEqual(readFileSync(join(directory, file.file)), expected)
+    }
+  }
+  writeFileSync(join(dirname(previous.output), history.package!.file), 'changed history')
+  writeFileSync(join(dirname(previous.output), history.source.file), 'changed source')
+  assert.throws(() => generateNativePublication({ ...next, output: join(directory, 'retry.json') }), /大小不匹配/)
+  writeFileSync(second.payload, 'changed input')
+  writeFileSync(second.source, 'changed input source')
+  verifyReleases(saved, directory)
+})
+
+test('从历史清单所在目录迁移商店源码，保留商店入口和已移除状态', () => {
+  const first = fixture()
+  const base = generateNativePublication(options(first))
+  const entry = base.releases[0]!
+  assert.equal(entry.state, 'public')
+  base.releases = [
+    {
+      ...entry, platform: 'ios', channel: 'store', store: 'https://store.invalid/app', package: undefined,
+      source: { ...entry.source, file: 'artifact/source.tar.gz' },
+    },
+    { ...entry, state: 'removed', reason: '已撤回' },
+  ]
+  writeFileSync(first.basePath, JSON.stringify(base))
+  const next = { ...options(fixture('1.1.0')), base: first.basePath, revision: 3 }
+  const result = generateNativePublication(next)
+  const store = result.releases[0]!
+  assert.equal(store.state, 'public')
+  assert.equal(store.store, 'https://store.invalid/app')
+  assert.equal(store.package, undefined)
+  assert.deepEqual(readFileSync(join(dirname(next.output), store.source.file)), readFileSync(first.source))
+  assert.equal(result.releases[1]!.state, 'removed')
+})
+
+test('同目录续发和重试复用一致制品，拒绝覆盖已有清单或冲突文件', () => {
+  const input = fixture()
+  const original = options(input)
+  generateNativePublication(original)
+  const directory = dirname(original.output)
+  const next = { ...options(fixture('1.1.0')), output: join(directory, 'next.json'), base: original.output, revision: 3 }
+  const result = generateNativePublication(next)
+  verifyReleases(result, directory)
+  const retry = { ...next, output: join(directory, 'retry.json') }
+  assert.deepEqual(generateNativePublication(retry), result)
+  assert.throws(() => generateNativePublication(next), /已存在|EEXIST/)
+  const imported = result.releases[1]!
+  assert.equal(imported.state, 'public')
+  const target = join(directory, imported.package!.file)
+  const conflict = Buffer.alloc(imported.package!.size, 1)
+  writeFileSync(target, conflict)
+  const output = join(directory, 'conflict.json')
+  assert.throws(() => generateNativePublication({ ...next, output }), /摘要不匹配|冲突/)
+  assert.deepEqual(readFileSync(target), conflict)
+  assert.equal(existsSync(output), false)
+})
+
+test('拒绝通过输入或输出目录链接读取和写入制品', () => {
+  const input = fixture()
+  const external = join(input.root, 'external')
+  mkdirSync(external)
+  const target = options(input)
+  mkdirSync(dirname(target.output))
+  symlinkSync(external, join(dirname(target.output), 'artifacts'), 'junction')
+  assert.throws(() => generateNativePublication(target), /符号链接|路径越界/)
+  assert.deepEqual(readdirSync(external), [])
+  writeFileSync(join(external, 'source.tar.gz'), readFileSync(input.source))
+  symlinkSync(external, join(input.artifact, 'sources'), 'junction')
+  input.review.source.file = 'sources/source.tar.gz'
+  writeFileSync(input.reviewPath, JSON.stringify(input.review))
+  assert.throws(() => generateNativePublication(options(input, 'other/publication.json')), /符号链接|路径越界/)
 })
 
 test('原型签名、设备未验收、审核绑定和摘要异常均不能成为公开版本', () => {

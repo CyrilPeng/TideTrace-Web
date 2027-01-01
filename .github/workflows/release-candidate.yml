@@ -45,18 +45,29 @@ jobs:
         env:
           BUNDLE_URL: ${{ inputs.bundle_url }}
           BUNDLE_SHA256: ${{ inputs.bundle_sha256 }}
+          BUNDLE_ORIGIN: ${{ vars.TIDETRACE_RELEASE_BUNDLE_ORIGIN }}
           BUNDLE_TOKEN: ${{ secrets.TIDETRACE_RELEASE_BUNDLE_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
           [[ "$BUNDLE_SHA256" =~ ^[a-f0-9]{64}$ ]]
-          args=(--fail --proto '=https' --proto-redir '=https' --silent --show-error)
+          node --input-type=module <<'JS'
+          if (!URL.canParse(process.env.BUNDLE_URL)) throw new Error('Invalid bundle URL')
+          const url = new URL(process.env.BUNDLE_URL)
+          if (url.protocol !== 'https:' || url.username || url.password || url.hash || url.href !== process.env.BUNDLE_URL) {
+            throw new Error('Expected a canonical HTTPS bundle URL without credentials or fragment')
+          }
+          if (process.env.BUNDLE_TOKEN && url.origin !== process.env.BUNDLE_ORIGIN) {
+            throw new Error('Bundle origin is not authorized for this token')
+          }
+          JS
+          args=(--disable --globoff --fail --proto '=https' --proto-redir '=https' --silent --show-error --location)
           if [[ -n "$BUNDLE_TOKEN" ]]; then
             args+=(--header "Authorization: Bearer $BUNDLE_TOKEN" --max-redirs 0)
           else
-            args+=(--location --max-redirs 3)
+            args+=(--max-redirs 3)
           fi
-          curl "${args[@]}" --output "$RUNNER_TEMP/release-input.zip" "$BUNDLE_URL"
+          curl "${args[@]}" --output "$RUNNER_TEMP/release-input.zip" --url "$BUNDLE_URL"
           echo "$BUNDLE_SHA256  $RUNNER_TEMP/release-input.zip" | sha256sum --check
       - name: Safely unpack release input
         shell: bash
@@ -133,6 +144,7 @@ jobs:
           path: |
             dist/
             .release-checks/
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
       - name: Skip real deployment

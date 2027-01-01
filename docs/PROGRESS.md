@@ -32,6 +32,9 @@
 
 ## 发布与更新候选
 
+- [工作流语法修复 1159cf3](https://github.com/CyrilPeng/TideTrace-Web/actions/runs/53158014695) 已通过云端检查。复审新增发布路径、跨目录连续生成、同目录重试、冲突和链接拒绝用例，合计 44 项单测。
+- 使用临时虚构身份及输入复现开发者页审核失败。调整链接名称后 `npm run test:production` 通过 17 页生产模式构建、13 个页面与 16 个站内目标、两份平台深链描述校验，随后恢复 34 页演示站。此命令已接入常规 CI。
+
 - 新增 `/v1/releases.json`、JSON Schema、合成样例及严格解析，覆盖公开字段、直装包摘要和大小、商店空值、损坏输入、私有地址、重复记录、修订与时间回退。
 - 新增 `scripts/native-publication.ts`，从绑定审核记录的 Native manifest 生成完整发布输入；拒绝原型签名、设备未验收、混合提交、路径越界、篡改和重复覆盖。
 - 新增 Android `assetlinks` 与 Apple `apple-app-site-association` 构建端点。演示使用明确合成身份，生产缺参即失败。

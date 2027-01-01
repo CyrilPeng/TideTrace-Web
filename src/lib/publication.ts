@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto'
-import { closeSync, openSync, readFileSync, readSync, statSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { closeSync, constants, fstatSync, openSync, readFileSync, readSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { z } from 'zod'
 import { platformKeys } from './platforms.ts'
 import { parseEdition, publicUrl, route, type Edition } from './protocol.ts'
+import { publicationFile } from './publication-path.ts'
 import { isIsoUtc, publicDistributionUrl } from './releases.ts'
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/)
@@ -45,11 +46,13 @@ export function sha256(bytes: Buffer) {
   return createHash('sha256').update(bytes).digest('hex')
 }
 
-export function fileDigest(path: string) {
-  const file = openSync(path, 'r')
+export function fileDigest(path: string, expectedSize?: number) {
+  const file = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0))
   const digest = createHash('sha256')
-  const buffer = Buffer.alloc(1024 * 1024)
   try {
+    const stat = fstatSync(file)
+    if (!stat.isFile() || expectedSize !== undefined && stat.size !== expectedSize) throw new Error('制品或源码大小不匹配')
+    const buffer = Buffer.alloc(1024 * 1024)
     let size = readSync(file, buffer)
     if (size === 0) throw new Error('发布文件为空')
     while (size > 0) {
@@ -108,9 +111,8 @@ export function verifyReleases(config: Publication, directory: string) {
       throw new Error('直装包及源码必须来自独立的版本化静态地址')
     }
     if (verified.has(file.url) && verified.get(file.url) !== file.sha256) throw new Error('同一制品地址存在不同摘要')
-    const path = resolve(directory, file.file)
-    if (!statSync(path).isFile() || statSync(path).size !== file.size) throw new Error('制品或源码大小不匹配')
-    if (fileDigest(path) !== file.sha256) throw new Error('制品或源码摘要不匹配')
+    const path = publicationFile(directory, file.file)
+    if (fileDigest(path, file.size) !== file.sha256) throw new Error('制品或源码摘要不匹配')
     verified.set(file.url, file.sha256)
   }
   for (const entry of config.releases) {

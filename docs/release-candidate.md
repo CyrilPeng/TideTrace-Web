@@ -32,6 +32,8 @@ npm run import:native -- \
 
 `--base` 是符合当前发布 Schema 的完整 JSON，包含内容摘要、主站、允许商店域名、历史版本、撤回状态及 `updates.revision/generatedAt`。输出保留这些字段，并把安装包和源码改写为相对输出文件的路径。之后仍以输出文件为 `TIDETRACE_PUBLICATION` 运行生产构建，不能用生成成功替代构建校验。
 
+生成器按原清单目录核验历史制品，按各审核目录核验新增包和源码。公开版本所需文件复制到输出目录的 `artifacts/<sha256>`，复用已有文件前核对摘要和大小。制作输入 ZIP 时将此目录与 `publication.json`、`edition.json` 一起置于根目录。生产读取仅接受根目录内的相对路径和常规文件，拒绝绝对路径、父目录跳转、符号链接及目录联接。
+
 ## 更新端点
 
 `/v1/releases.json` 顶层只有 `schemaVersion=1`、正整数 `revision`、ISO UTC `generatedAt` 和 `releases`。每项只有：
@@ -55,7 +57,9 @@ npm run import:native -- \
 
 `Production release candidate` 只支持 `workflow_dispatch`，并要求输入 `build-release-candidate`。可为 `release-candidate` Environment 配置人工审批。输入是一个审核 ZIP 的 HTTPS 地址和 SHA-256；需要鉴权时可配置 `TIDETRACE_RELEASE_BUNDLE_TOKEN`，不要把凭据写进 URL。
 
-携带 `TIDETRACE_RELEASE_BUNDLE_TOKEN` 时，输入地址必须直接返回文件，禁止 HTTP 重定向，避免凭据被转发到其他主机。匿名输入最多允许三次 HTTPS 重定向。
+配置 `TIDETRACE_RELEASE_BUNDLE_TOKEN` 时，需在 `release-candidate` 环境设置变量 `TIDETRACE_RELEASE_BUNDLE_ORIGIN`，值为可接收令牌的 HTTPS 源地址（协议与主机，可含端口）。输入地址必须与此来源相同并直接返回文件。匿名输入最多允许三次 HTTPS 重定向。
+
+`npm run test:production` 用临时虚构材料独立演练生产构建、深链描述、站点审计，再恢复演示站点。常规 CI 在浏览器验收前运行此命令。工作流上传范围包含 `dist/.well-known/assetlinks.json`，正式候选还包含 `.release-checks/` 中的来源记录和文件摘要。
 
 ZIP 根目录必须有 `edition.json` 与 `publication.json`，以及 publication 相对引用的包和源码。工作流核对摘要、拒绝路径穿越和符号链接，完成测试、生产构建、静态站点验收后上传 `dist`、全文件摘要与来源记录。输入 ZIP 和审核文件不作为公开制品上传。
 

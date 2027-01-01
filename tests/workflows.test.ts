@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { parseDocument } from 'yaml'
+import { isSeq, parseDocument } from 'yaml'
 
 const directory = '.github/workflows'
 
@@ -14,5 +14,21 @@ test('所有 GitHub Actions 工作流均为有效 YAML', () => {
     assert.equal(typeof document.get('name'), 'string', `${name}: missing display name`)
     assert.ok(document.has('on'), `${name}: missing trigger`)
     assert.ok(document.has('jobs'), `${name}: missing jobs`)
+  }
+})
+
+test('站点上传保留深链文件和候选核验材料，正式构建限手动触发', () => {
+  for (const [name, job] of [['quality', 'site'], ['release-candidate', 'candidate']] as const) {
+    const document = parseDocument(readFileSync(`${directory}/${name}.yml`, 'utf8'))
+    const steps = document.getIn(['jobs', job, 'steps'])
+    assert.ok(isSeq(steps))
+    const actions = steps.toJSON() as Array<{ uses?: string, with?: Record<string, unknown> }>
+    const upload = actions.find(step => step.uses?.startsWith('actions/upload-artifact@'))?.with
+    assert.equal(upload?.['include-hidden-files'], true)
+    assert.ok(String(upload?.path).includes('dist/'))
+    if (job === 'candidate') {
+      assert.deepEqual(Object.keys(document.toJS().on), ['workflow_dispatch'])
+      assert.ok(String(upload?.path).includes('.release-checks/'))
+    }
   }
 })
