@@ -36,5 +36,6 @@
 - 新增 `scripts/native-publication.ts`，从绑定审核记录的 Native manifest 生成完整发布输入；拒绝原型签名、设备未验收、混合提交、路径越界、篡改和重复覆盖。
 - 新增 Android `assetlinks` 与 Apple `apple-app-site-association` 构建端点。演示使用明确合成身份，生产缺参即失败。
 - 新增 `Production release candidate` 手动工作流和[操作说明](release-candidate.md)，只上传候选与来源记录，不自动部署。真实输入包、正式身份、托管响应与生产部署尚未验收。
+- 首次推送发现候选工作流末行存在 YAML 冒号语法错误，已改为块标量，并新增全部工作流的 YAML 语法回归测试；主质量工作流此前成功不代表该无效候选入口可运行。
 - 本地复验：35 项单元测试、Astro/Vue 类型检查、34 页构建、30 个公开/返回页面与 53 个站内目标通过；Chromium 161 完成三档宽度、无脚本、故障注入和自动无障碍回归。JSON Schema 与合成样例通过 Draft 2020-12 校验。
 - 跨仓对照客户端 `UpdateManifest`：公开项不含内部 state，商店省略 sha256/size，url 与 notesUrl 禁止 query/fragment，并对齐五个平台、版本格式、字段长度、100 项和 512 KiB 上限。

@@ -136,4 +136,5 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Skip real deployment
-        run: echo "Deployment skipped: this candidate workflow has no deployment credentials or deployment step. Review the uploaded artifact before using a separately approved deployment process."
+        run: |
+          echo "Deployment skipped: this candidate workflow has no deployment credentials or deployment step. Review the uploaded artifact before using a separately approved deployment process."
