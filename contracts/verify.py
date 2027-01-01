@@ -17,13 +17,24 @@ def read(path: str) -> dict:
 
 
 def main() -> None:
-    names = {'edition.schema.json', 'fixtures/edition.json', 'fixtures/cases.json'}
+    names = {'edition.schema.json', 'releases.schema.json', 'fixtures/edition.json', 'fixtures/cases.json', 'fixtures/releases.json'}
     for row in (ROOT / 'SHA256SUMS').read_text(encoding='utf-8').splitlines():
         digest, name = row.split('  ')
         names.remove(name)
         require(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, name)
     require(not names, 'incomplete contract inventory')
     data = read('fixtures/edition.json')
+    releases = read('fixtures/releases.json')
+    require(releases['schemaVersion'] == 1 and releases['revision'] > 0, 'wrong release catalog')
+    require(releases['generatedAt'].endswith('Z'), 'release catalog must use UTC')
+    for release in releases['releases']:
+        expected = {'platform', 'arch', 'version', 'channel', 'releasedAt', 'commit', 'url', 'notesUrl', 'supportsDealLinks'}
+        direct = release['channel'] == 'direct'
+        require(set(release) == expected | ({'sha256', 'size'} if direct else set()), 'release field leak')
+        require(release['url'].startswith('https://') and '?' not in release['url'] and '#' not in release['url'],
+                'unsafe release URL')
+        require('?' not in release['notesUrl'] and '#' not in release['notesUrl'], 'unsafe notes URL')
+        require(direct == ('sha256' in release and 'size' in release), 'release package metadata')
     manifest, home, removed = (data[key] for key in ('manifest', 'home', 'withdrawals'))
     require(manifest['major'] == 1, 'wrong major')
     require(manifest['sequence'] == home['sequence'] == removed['sequence'], 'mixed snapshots')

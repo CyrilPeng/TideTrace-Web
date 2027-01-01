@@ -12,7 +12,7 @@ const suite: { at: string, cases: { name: string, path: string, value: unknown, 
   JSON.parse(readFileSync(directory + 'fixtures/cases.json', 'utf8'))
 
 test('离线样刊、失败用例与 Schema 符合跨仓摘要', () => {
-  const files = new Set(['edition.schema.json', 'fixtures/edition.json', 'fixtures/cases.json'])
+  const files = new Set(['edition.schema.json', 'releases.schema.json', 'fixtures/edition.json', 'fixtures/cases.json', 'fixtures/releases.json'])
   for (const row of readFileSync(directory + 'SHA256SUMS', 'utf8').trim().split(/\r?\n/)) {
     const [digest, path] = row.split('  ')
     assert.ok(path && files.delete(path))

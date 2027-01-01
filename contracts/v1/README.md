@@ -10,4 +10,10 @@
 
 兼容：主版本 1 可新增可选字段，未知样式块不得变成可执行内容。字段语义改变需新主版本。SHA256SUMS 仅用于跨仓样例一致性，不是对网络来源的身份认证。
 
+## 客户端更新目录 1
+
+[更新目录 Schema](releases.schema.json) 与[合成样例](fixtures/releases.json)描述独立的 `/v1/releases.json`。该目录不复用内容快照字段，也不包含撤回详情、审核备注、本地文件或 CI 地址。客户端只检查和提示，不自动下载或安装。
+
+顶层 revision 正整数单调递增，generatedAt 使用 ISO UTC。公开项不重复输出内部 state，字段固定；直装包必须有版本化 HTTPS 地址、SHA-256 和正整数字节数，商店项必须省略摘要和大小。url 与 notesUrl 均禁止 query 和 fragment。解析时同时拒绝私有地址、额外字段、重复记录、时间回退与同 revision 不同内容。
+
 [失败场景](fixtures/cases.json) 每次从干净样刊开始，将 JSON Pointer 路径替换为给定值。reject 表示拒绝受损输入，suppress 表示撤回优先，skip 表示跳过未知类型，disable 表示保留说明并停用领取。包内引用、单调性、时效与权限仍需消费端独立验证，不能只依赖 Schema。

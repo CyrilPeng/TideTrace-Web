@@ -1,7 +1,13 @@
 import { loadSite } from './publication.ts'
 import { isDeal, route, type Card } from './protocol.ts'
+import { createReleaseCatalog, emptyReleaseCatalog } from './releases.ts'
+import { loadDeepLinks } from './deep-links.ts'
 
-export const { demo, site, domain, api, edition, editionSha256, snapshotKey, supported, feedback, releases } = loadSite(process.env)
+const loaded = loadSite(process.env)
+export const { demo, site, domain, api, edition, editionSha256, snapshotKey, supported, feedback, releases } = loaded
+export const releaseCatalog = loaded.config ? createReleaseCatalog(loaded.config)
+  : emptyReleaseCatalog(edition.manifest.sequence, edition.manifest.generated_at)
+export const deepLinks = loadDeepLinks(process.env, demo)
 export const { home, manifest, withdrawals } = edition
 export const { items } = home
 export const stories = items.filter(item => !['deal', 'event'].includes(item.kind))

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { checkContent, loadSite, sha256, verifyReleases, type Publication, type Release } from '../src/lib/publication.ts'
 import { parseEdition, readWithdrawalState, type Edition } from '../src/lib/protocol.ts'
 
@@ -10,16 +10,19 @@ const api = 'https://api.tidetrace.example'
 const config: Publication = {
   site: 'https://preview.invalid', approved: true, editionSha256: sha256(bytes), hosts: ['store.invalid'],
   releases: [], feedback: false, previous: { sequence: 41, entries: [] },
+  updates: { revision: 1, generatedAt: '2026-01-02T00:00:00Z' },
 }
 const release: Release = {
   platform: 'android', arch: 'arm64', version: '1.0.0', channel: 'direct', released: '2026-01-01',
-  requirements: '测试系统', notes: '仅在单元测试中模拟', install: '安装核对', upgrade: '同渠道升级',
+  requirements: '测试系统', notes: '仅在单元测试中模拟', notesUrl: 'https://preview.invalid/download/',
+  install: '安装核对', upgrade: '同渠道升级',
   state: 'public', approved: true, signature: '测试记录', commit: 'a'.repeat(40), license: 'GPL-3.0-only',
   supportsDealLinks: true,
-  source: { url: 'https://static.preview.invalid/1.0.0/sample-source', file: path, sha256: sha256(bytes) },
+  source: { url: 'https://static.preview.invalid/1.0.0/sample-source', file: path, sha256: sha256(bytes), size: statSync(path).size },
   package: {
     url: 'https://static.preview.invalid/1.0.0/sample-package', file: 'contracts/v1/fixtures/cases.json',
     sha256: sha256(readFileSync('contracts/v1/fixtures/cases.json')),
+    size: statSync('contracts/v1/fixtures/cases.json').size,
   },
 }
 
@@ -57,6 +60,8 @@ test('核对本地替身文件摘要、渠道与源码，拒绝混包、错误�
   const store: Release = { ...release, platform: 'ios', channel: 'store', store: 'https://store.invalid/app', package: undefined }
   verify(store)
   assert.throws(() => verify({ ...store, store: 'https://other.invalid/app' }))
+  assert.throws(() => verify({ ...store, store: 'https://store.invalid/app?channel=stable' }))
+  assert.throws(() => verify({ ...store, store: 'https://store.invalid/app#ios' }))
   assert.throws(() => verify(release, release))
   assert.throws(() => verify({ ...release, platform: 'harmony' }))
   assert.throws(() => verify({ ...release, package: undefined }))
@@ -64,5 +69,8 @@ test('核对本地替身文件摘要、渠道与源码，拒绝混包、错误�
   assert.throws(() => verify({ ...release, source: { ...release.source, sha256: 'b'.repeat(64) } }))
   assert.throws(() => verify({ ...release, source: { ...release.source, url: 'https://github.com/1.0.0/file' } }))
   assert.throws(() => verify({ ...release, source: { ...release.source, url: 'https://static.preview.invalid/0.9/file' } }))
+  assert.throws(() => verify({ ...release, source: { ...release.source, size: release.source.size + 1 } }))
+  assert.throws(() => verify({ ...release, notesUrl: 'https://store.invalid/notes' }))
+  assert.throws(() => verify({ ...release, notesUrl: 'https://preview.invalid/download/#android' }))
   verify({ ...release, state: 'removed', reason: '已停用' })
 })

@@ -31,8 +31,9 @@ export async function preview(port = 0) {
       }
       const detail = /^\/(?:article|event|deals)\/([\w-]+)$/.exec(address)
       const status = detail && removed.has(detail[1]!) ? 410 : 200
-      const file = resolve(root, '.' + path, extname(path) ? '' : 'index.html')
-      const mime = types[extname(file)]
+      const association = path === '/apple-app-site-association'
+      const file = resolve(root, '.' + path, association || extname(path) ? '' : 'index.html')
+      const mime = association ? 'application/json' : types[extname(file)]
       if (!file.startsWith(root + sep) || !mime) throw new Error()
       const content = await readFile(file)
       response.writeHead(status, { 'Content-Type': mime + '; charset=utf-8' }).end(content)

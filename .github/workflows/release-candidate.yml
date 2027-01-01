@@ -1,0 +1,139 @@
+name: Production release candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type build-release-candidate to confirm
+        required: true
+        type: string
+      bundle_url:
+        description: HTTPS URL of the reviewed release input ZIP
+        required: true
+        type: string
+      bundle_sha256:
+        description: Lowercase SHA-256 of the release input ZIP
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-release-candidate
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release-candidate
+    steps:
+      - name: Confirm manual candidate build
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: test "$CONFIRM" = build-release-candidate
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22.24.0'
+          cache: npm
+      - run: npm ci
+      - name: Download reviewed release input
+        env:
+          BUNDLE_URL: ${{ inputs.bundle_url }}
+          BUNDLE_SHA256: ${{ inputs.bundle_sha256 }}
+          BUNDLE_TOKEN: ${{ secrets.TIDETRACE_RELEASE_BUNDLE_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BUNDLE_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          args=(--fail --proto '=https' --proto-redir '=https' --silent --show-error)
+          if [[ -n "$BUNDLE_TOKEN" ]]; then
+            args+=(--header "Authorization: Bearer $BUNDLE_TOKEN" --max-redirs 0)
+          else
+            args+=(--location --max-redirs 3)
+          fi
+          curl "${args[@]}" --output "$RUNNER_TEMP/release-input.zip" "$BUNDLE_URL"
+          echo "$BUNDLE_SHA256  $RUNNER_TEMP/release-input.zip" | sha256sum --check
+      - name: Safely unpack release input
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import stat
+          import zipfile
+          from pathlib import Path
+
+          root = Path(os.environ['RUNNER_TEMP']) / 'release-input'
+          root.mkdir()
+          with zipfile.ZipFile(Path(os.environ['RUNNER_TEMP']) / 'release-input.zip') as archive:
+              infos = archive.infolist()
+              if len(infos) > 512 or sum(item.file_size for item in infos) > 8 * 1024 ** 3:
+                  raise ValueError('Release input exceeds file count or unpacked size limits')
+              for item in infos:
+                  path = Path(item.filename)
+                  mode = item.external_attr >> 16
+                  if path.is_absolute() or '..' in path.parts or stat.S_ISLNK(mode):
+                      raise ValueError('Unsafe release input member: ' + item.filename)
+                  if not item.is_dir() and stat.S_IFMT(mode) not in (0, stat.S_IFREG):
+                      raise ValueError('Non-regular release input member: ' + item.filename)
+                  archive.extract(item, root)
+          for name in ('edition.json', 'publication.json'):
+              if not (root / name).is_file():
+                  raise ValueError('Missing release input: ' + name)
+          PY
+      - name: Run repository checks
+        run: |
+          npm test
+          npm run check
+      - name: Build production candidate
+        env:
+          TIDETRACE_MODE: production
+          TIDETRACE_EDITION: ${{ runner.temp }}/release-input/edition.json
+          TIDETRACE_PUBLICATION: ${{ runner.temp }}/release-input/publication.json
+          TIDETRACE_ANDROID_PACKAGE: ${{ vars.TIDETRACE_ANDROID_PACKAGE }}
+          TIDETRACE_ANDROID_SHA256: ${{ vars.TIDETRACE_ANDROID_SHA256 }}
+          TIDETRACE_IOS_TEAM_ID: ${{ vars.TIDETRACE_IOS_TEAM_ID }}
+          TIDETRACE_IOS_BUNDLE_ID: ${{ vars.TIDETRACE_IOS_BUNDLE_ID }}
+        run: npm run build
+      - name: Verify production site
+        env:
+          TIDETRACE_MODE: production
+          TIDETRACE_EDITION: ${{ runner.temp }}/release-input/edition.json
+          TIDETRACE_PUBLICATION: ${{ runner.temp }}/release-input/publication.json
+          TIDETRACE_ANDROID_PACKAGE: ${{ vars.TIDETRACE_ANDROID_PACKAGE }}
+          TIDETRACE_ANDROID_SHA256: ${{ vars.TIDETRACE_ANDROID_SHA256 }}
+          TIDETRACE_IOS_TEAM_ID: ${{ vars.TIDETRACE_IOS_TEAM_ID }}
+          TIDETRACE_IOS_BUNDLE_ID: ${{ vars.TIDETRACE_IOS_BUNDLE_ID }}
+        run: npm run test:site
+      - name: Record auditable candidate provenance
+        env:
+          BUNDLE_SHA256: ${{ inputs.bundle_sha256 }}
+        shell: bash
+        run: |
+          mkdir -p .release-checks
+          node --input-type=module <<'JS'
+          import { writeFileSync } from 'node:fs'
+          writeFileSync('.release-checks/provenance.json', JSON.stringify({
+            schemaVersion: 1,
+            sourceCommit: process.env.GITHUB_SHA,
+            sourceRun: process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' + process.env.GITHUB_RUN_ID,
+            inputSha256: process.env.BUNDLE_SHA256,
+            generatedAt: new Date().toISOString(),
+            deployed: false,
+          }, null, 2) + '\n')
+          JS
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum > .release-checks/SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tidetrace-web-production-candidate-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            dist/
+            .release-checks/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Skip real deployment
+        run: echo "Deployment skipped: this candidate workflow has no deployment credentials or deployment step. Review the uploaded artifact before using a separately approved deployment process."

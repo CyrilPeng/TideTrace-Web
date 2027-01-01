@@ -11,6 +11,7 @@
     "build": "astro build",
     "preview": "node --experimental-strip-types scripts/preview.ts",
     "withdrawals": "node --experimental-strip-types scripts/withdrawals.ts",
+    "import:native": "node --experimental-strip-types scripts/native-publication.ts",
     "test:site": "node --experimental-strip-types tests/site.ts",
     "test:browser": "node --experimental-strip-types tests/browser.ts"
   },

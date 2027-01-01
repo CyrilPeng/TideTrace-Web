@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import { audit } from '../scripts/audit.ts'
 import { preview } from '../scripts/server.ts'
-import { publicPages, demo, site, withdrawals, items, manifest, home, edition, deals } from '../src/lib/site.ts'
+import { publicPages, demo, site, withdrawals, items, manifest, home, edition, deals, releases, releaseCatalog, deepLinks } from '../src/lib/site.ts'
 import { route } from '../src/lib/protocol.ts'
 import { catalogDigest } from '../src/lib/catalog-data.ts'
 import { sha256 } from '../src/lib/publication.ts'
+import { parseReleaseCatalog } from '../src/lib/releases.ts'
+import { androidAssetLinks, appleAppSiteAssociation } from '../src/lib/deep-links.ts'
 
 const server = await preview()
 async function read(path: string, expected = 200) {
@@ -38,6 +40,21 @@ try {
   const catalog = await read('/deals/index.json')
   assert.equal(sha256(Buffer.from(catalog)), catalogDigest)
   assert.ok(!catalog.includes('claim_url'))
+  const updates = await read('/v1/releases.json')
+  assert.deepEqual(parseReleaseCatalog(JSON.parse(updates)), releaseCatalog)
+  assert.equal(releaseCatalog.releases.length, demo ? 0 : releases.filter(entry => entry.state === 'public').length)
+  for (const forbidden of ['"file"', '"signature"', '"approved"', '"requirements"', '"run"', 'file://']) {
+    assert.ok(!updates.includes(forbidden), forbidden)
+  }
+  for (const entry of releaseCatalog.releases) {
+    assert.ok(!('state' in entry))
+    const url = new URL(entry.url)
+    const notes = new URL(entry.notesUrl)
+    assert.ok(!url.search && !url.hash && !notes.search && !notes.hash)
+    if (entry.channel === 'store') assert.ok(!('sha256' in entry) && !('size' in entry))
+  }
+  assert.deepEqual(JSON.parse(await read('/.well-known/assetlinks.json')), androidAssetLinks(deepLinks))
+  assert.deepEqual(JSON.parse(await read('/apple-app-site-association')), appleAppSiteAssociation(deepLinks))
   const rows = JSON.parse(catalog).records
   assert.equal(rows.length, deals.length)
   for (const item of items) {

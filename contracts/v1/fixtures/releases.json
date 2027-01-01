@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "revision": 7,
+  "generatedAt": "2027-01-02T03:04:05Z",
+  "releases": [
+    {
+      "platform": "windows",
+      "arch": "x64",
+      "version": "1.0.0",
+      "channel": "direct",
+      "releasedAt": "2027-01-01T00:00:00Z",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "url": "https://static.tidetrace.example/1.0.0/tidetrace-windows-x64.zip",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "size": 12345678,
+      "notesUrl": "https://tidetrace.example/download/",
+      "supportsDealLinks": true
+    },
+    {
+      "platform": "ios",
+      "arch": "arm64",
+      "version": "1.0.0",
+      "channel": "store",
+      "releasedAt": "2027-01-01T00:00:00Z",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "url": "https://apps.tidetrace.example/ios",
+      "notesUrl": "https://tidetrace.example/download/",
+      "supportsDealLinks": true
+    }
+  ]
+}

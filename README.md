@@ -13,6 +13,15 @@ npm run dev
 
 静态候选验证使用 `npm test`、`npm run check`、`npm run build`、`npm run test:site` 和 `npm run test:browser`。`npm run preview` 可预览已构建站点。生产发布必须从审核通过的公开输入构建，不能将 `demo` 样刊当作真实权益或新闻。
 
+## 生产候选与更新检查
+
+- Native 审核制品通过 `npm run import:native` 生成完整 publication 输入；生成器复核 manifest、CI 运行、包与源码摘要、设备验收和签名状态，不把原型包自动转为公开版本。
+- `/v1/releases.json` 是客户端只读更新目录，只公开 `public` 版本的必要字段。演示构建返回空列表，生产 revision 独立递增，客户端不得据此自动安装。
+- 生产构建从环境读取 Android 签名指纹和 Apple Team ID，输出两个平台深链描述文件；缺失或演示身份残留会失败。
+- `Production release candidate` 只能手动确认运行，构建并上传可审计候选，不响应 `main` 推送，也不执行真实部署。
+
+操作与输入字段见[生产候选与客户端更新目录](docs/release-candidate.md)，长期边界见 [ADR 0002](docs/adr/0002-release-catalog.md)。
+
 ## 14.1 · 与 App 联合首发
 
 首个公开版本为 v1.0 完整生态版。福利雷达 Web 可先在受控环境开发、联调和试用，等 App 和完整生态就绪后一起开放推广，不以单独上线 Web 提前获客。联合首发不改变 Web 的独立使用价值。
