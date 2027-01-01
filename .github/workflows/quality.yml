@@ -19,4 +19,5 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
       - run: python3 tools/check_repo.py --check-commit
+      - run: python3 contracts/verify.py
       - run: git diff --check HEAD^ HEAD

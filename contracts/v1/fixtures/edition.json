@@ -1,0 +1,984 @@
+{
+  "manifest": {
+    "major": 1,
+    "sequence": 42,
+    "generated_at": "2027-01-01T09:00:00Z",
+    "home": "/v1/releases/42/home.json",
+    "withdrawals": "/v1/releases/42/withdrawals.json"
+  },
+  "home": {
+    "sequence": 42,
+    "edition_id": "2027-01-01-am",
+    "channels": [
+      {
+        "id": "tech",
+        "title": "科技"
+      },
+      {
+        "id": "ai",
+        "title": "AI"
+      },
+      {
+        "id": "digital",
+        "title": "数码"
+      },
+      {
+        "id": "open",
+        "title": "开源"
+      },
+      {
+        "id": "life",
+        "title": "生活"
+      },
+      {
+        "id": "deals",
+        "title": "福利"
+      },
+      {
+        "id": "fun",
+        "title": "娱乐"
+      }
+    ],
+    "items": [
+      {
+        "id": "signal",
+        "revision": 3,
+        "kind": "event",
+        "channel": "ai",
+        "title": "免费 AI 额度调整，老用户需要做什么？",
+        "summary": "三次公告，一次日期更正。按时间梳理适用范围、刷新周期，以及该在哪里核对剩余额度。",
+        "publisher": "潮迹时间线",
+        "published_at": "2026-12-29T01:00:00Z",
+        "updated_at": "2027-01-01T06:00:00Z",
+        "url": "https://tidetrace.example/event/signal",
+        "ai_assisted": false,
+        "tags": [
+          "AI",
+          "免费额度"
+        ]
+      },
+      {
+        "id": "letter",
+        "revision": 1,
+        "kind": "opinion",
+        "channel": "life",
+        "title": "给阅读留一点空白",
+        "summary": "一份有结尾的日报，和一扇始终由你掌握的订阅窗口。",
+        "publisher": "创始人手记",
+        "published_at": "2027-01-01T03:00:00Z",
+        "updated_at": "2027-01-01T03:00:00Z",
+        "url": "https://tidetrace.example/article/letter",
+        "ai_assisted": false,
+        "author_id": "founder",
+        "byline": "示例作者",
+        "tags": [
+          "阅读",
+          "设计"
+        ]
+      },
+      {
+        "id": "harbor",
+        "revision": 1,
+        "kind": "original",
+        "channel": "tech",
+        "title": "相机留在岸上，浮标如何读懂一片海",
+        "summary": "从水温、盐度到潮汐周期，认识一座近岸观测站里的传感器。",
+        "publisher": "潮迹图解",
+        "published_at": "2027-01-01T00:00:00Z",
+        "updated_at": "2027-01-01T00:00:00Z",
+        "url": "https://tidetrace.example/article/harbor",
+        "ai_assisted": false,
+        "author_id": "desk",
+        "byline": "潮迹编辑部",
+        "tags": [
+          "海洋",
+          "传感器"
+        ]
+      },
+      {
+        "id": "pocket",
+        "revision": 1,
+        "kind": "brief",
+        "channel": "digital",
+        "title": "电子纸小屏开始尝试本地日程提醒",
+        "summary": "样机保留实体翻页键；离开网络后，已下载的周计划仍能查看。",
+        "publisher": "纸间实验室",
+        "published_at": "2026-12-31T21:00:00Z",
+        "updated_at": "2026-12-31T21:00:00Z",
+        "url": "https://journal.example/stories/pocket",
+        "ai_assisted": false,
+        "tags": [
+          "电子纸"
+        ]
+      },
+      {
+        "id": "atlas",
+        "revision": 1,
+        "kind": "original",
+        "channel": "open",
+        "title": "把散落的网页整理成自己的离线索引",
+        "summary": "不用向另一项服务交出收藏夹，先弄清书签、索引和正文的区别。",
+        "publisher": "潮迹实践",
+        "published_at": "2026-12-31T18:00:00Z",
+        "updated_at": "2026-12-31T18:00:00Z",
+        "url": "https://tidetrace.example/article/atlas",
+        "ai_assisted": false,
+        "author_id": "desk",
+        "byline": "潮迹编辑部",
+        "tags": [
+          "离线",
+          "开源工具"
+        ]
+      },
+      {
+        "id": "night",
+        "revision": 1,
+        "kind": "brief",
+        "channel": "ai",
+        "title": "端侧语音笔记加入说话人分段",
+        "summary": "离线推理可以减少音频传输，但多人交谈时仍需人工校对。",
+        "publisher": "微光通讯",
+        "published_at": "2026-12-31T15:00:00Z",
+        "updated_at": "2026-12-31T15:00:00Z",
+        "url": "https://journal.example/stories/night",
+        "ai_assisted": true,
+        "tags": [
+          "端侧模型"
+        ]
+      },
+      {
+        "id": "exhibit",
+        "revision": 1,
+        "kind": "brief",
+        "channel": "fun",
+        "title": "周末声音展：在港口听见一座城市",
+        "summary": "用不同时间采集的风声、脚步和船笛拼出一条听觉漫步路线。",
+        "publisher": "海岸周刊",
+        "published_at": "2026-12-31T12:00:00Z",
+        "updated_at": "2026-12-31T12:00:00Z",
+        "url": "https://journal.example/stories/exhibit",
+        "ai_assisted": false
+      },
+      {
+        "id": "open-desk",
+        "revision": 1,
+        "kind": "brief",
+        "channel": "open",
+        "title": "公共数据表格有了更直观的版本对照",
+        "summary": "不仅标注哪些行改了，还能对照单位与注释变化。",
+        "publisher": "开源简讯",
+        "published_at": "2026-12-31T09:00:00Z",
+        "updated_at": "2026-12-31T09:00:00Z",
+        "url": "https://journal.example/stories/open-desk",
+        "ai_assisted": false
+      },
+      {
+        "id": "starport",
+        "revision": 2,
+        "kind": "deal",
+        "channel": "deals",
+        "title": "星港 API · 每月 100 万测试额度",
+        "summary": "面向个人开发者，须完成邮箱验证，不支持团队账号。",
+        "publisher": "星港实验室",
+        "published_at": "2026-12-31T06:00:00Z",
+        "updated_at": "2027-01-01T00:00:00Z",
+        "url": "https://tidetrace.example/deals/starport",
+        "ai_assisted": false,
+        "deal": {
+          "price_minor": 0,
+          "currency": "CNY",
+          "region": "示例地区",
+          "platform": "Web",
+          "conditions": "面向个人开发者，须完成邮箱验证，不支持团队账号。",
+          "payment_required": false,
+          "auto_renew": false,
+          "verified_at": "2027-01-01T00:00:00Z",
+          "valid_until": "2027-01-12T16:00:00Z",
+          "ends_at": null,
+          "status": "verified",
+          "claim_url": "https://starport.example/apply",
+          "category": "ai",
+          "quota": "100 万 tokens",
+          "cycle": "每月",
+          "capabilities": [
+            "text",
+            "api"
+          ],
+          "protocols": [
+            "openai"
+          ],
+          "history": [
+            {
+              "at": "2026-12-31T01:00:00Z",
+              "text": "加入样刊，记录原始领取条件"
+            },
+            {
+              "at": "2027-01-01T00:00:00Z",
+              "text": "刷新周期由按日调整为按月"
+            }
+          ],
+          "compatibility": [
+            {
+              "task": "theme_generation",
+              "status": "pending"
+            }
+          ]
+        }
+      },
+      {
+        "id": "paper",
+        "revision": 2,
+        "kind": "deal",
+        "channel": "deals",
+        "title": "纸鸢笔记 · 专业版限时体验",
+        "summary": "仅限首次订阅。体验结束按标准月费续订，须提前取消。",
+        "publisher": "纸鸢工作室",
+        "published_at": "2026-12-31T03:00:00Z",
+        "updated_at": "2027-01-01T00:00:00Z",
+        "url": "https://tidetrace.example/deals/paper",
+        "ai_assisted": false,
+        "deal": {
+          "price_minor": 0,
+          "currency": "CNY",
+          "region": "示例地区",
+          "platform": "Windows / macOS",
+          "conditions": "仅限首次订阅。体验结束按标准月费续订，须提前取消。",
+          "payment_required": true,
+          "auto_renew": true,
+          "verified_at": "2027-01-01T00:00:00Z",
+          "valid_until": "2027-01-12T16:00:00Z",
+          "ends_at": "2027-01-05T16:00:00Z",
+          "status": "verified",
+          "claim_url": "https://paper.example/apply",
+          "category": "software",
+          "quota": "30 天专业版",
+          "cycle": "一次性",
+          "capabilities": [
+            "desktop"
+          ],
+          "protocols": [],
+          "history": [
+            {
+              "at": "2026-12-31T01:00:00Z",
+              "text": "加入样刊，记录原始领取条件"
+            },
+            {
+              "at": "2027-01-01T00:00:00Z",
+              "text": "仅限首次订阅。体验结束按标准月费续订，须提前取消。"
+            }
+          ],
+          "compatibility": []
+        },
+        "disclosure": "示例合作 · 推广链接可能产生佣金，不改变价格。"
+      },
+      {
+        "id": "dock",
+        "revision": 2,
+        "kind": "deal",
+        "channel": "deals",
+        "title": "泊坞构建 · 每月 500 分钟",
+        "summary": "仅个人开源仓库，超出额度后暂停。",
+        "publisher": "泊坞开发者计划",
+        "published_at": "2026-12-31T00:00:00Z",
+        "updated_at": "2027-01-01T00:00:00Z",
+        "url": "https://tidetrace.example/deals/dock",
+        "ai_assisted": false,
+        "deal": {
+          "price_minor": 0,
+          "currency": "CNY",
+          "region": "示例地区",
+          "platform": "Web",
+          "conditions": "仅个人开源仓库，超出额度后暂停。",
+          "payment_required": false,
+          "auto_renew": false,
+          "verified_at": "2027-01-01T00:00:00Z",
+          "valid_until": "2027-01-12T16:00:00Z",
+          "ends_at": null,
+          "status": "verified",
+          "claim_url": "https://dock.example/apply",
+          "category": "developer",
+          "quota": "500 构建分钟",
+          "cycle": "每月",
+          "capabilities": [
+            "ci"
+          ],
+          "protocols": [],
+          "history": [
+            {
+              "at": "2026-12-31T01:00:00Z",
+              "text": "加入样刊，记录原始领取条件"
+            },
+            {
+              "at": "2027-01-01T00:00:00Z",
+              "text": "仅个人开源仓库，超出额度后暂停。"
+            }
+          ],
+          "compatibility": []
+        }
+      },
+      {
+        "id": "cloud-chat",
+        "revision": 2,
+        "kind": "deal",
+        "channel": "deals",
+        "title": "云笺 · 每日免费对话",
+        "summary": "仅网页端，不可作为 API 接入潮迹工坊。",
+        "publisher": "云笺",
+        "published_at": "2026-12-30T21:00:00Z",
+        "updated_at": "2027-01-01T00:00:00Z",
+        "url": "https://tidetrace.example/deals/cloud-chat",
+        "ai_assisted": false,
+        "deal": {
+          "price_minor": 0,
+          "currency": "CNY",
+          "region": "示例地区",
+          "platform": "Web",
+          "conditions": "仅网页端，不可作为 API 接入潮迹工坊。",
+          "payment_required": false,
+          "auto_renew": false,
+          "verified_at": "2027-01-01T00:00:00Z",
+          "valid_until": "2027-01-12T16:00:00Z",
+          "ends_at": null,
+          "status": "verified",
+          "claim_url": "https://cloud-chat.example/apply",
+          "category": "ai",
+          "quota": "20 次网页对话",
+          "cycle": "每日",
+          "capabilities": [
+            "web"
+          ],
+          "protocols": [],
+          "history": [
+            {
+              "at": "2026-12-31T01:00:00Z",
+              "text": "加入样刊，记录原始领取条件"
+            },
+            {
+              "at": "2027-01-01T00:00:00Z",
+              "text": "仅网页端，不可作为 API 接入潮迹工坊。"
+            }
+          ],
+          "compatibility": []
+        }
+      },
+      {
+        "id": "pixel",
+        "revision": 2,
+        "kind": "deal",
+        "channel": "deals",
+        "title": "独立游戏周 · 限时入库",
+        "summary": "活动已结束，保留历史说明供查阅。",
+        "publisher": "像素画廊",
+        "published_at": "2026-12-30T18:00:00Z",
+        "updated_at": "2027-01-01T00:00:00Z",
+        "url": "https://tidetrace.example/deals/pixel",
+        "ai_assisted": false,
+        "deal": {
+          "price_minor": 0,
+          "currency": "CNY",
+          "region": "示例地区",
+          "platform": "Web",
+          "conditions": "活动已结束，保留历史说明供查阅。",
+          "payment_required": false,
+          "auto_renew": false,
+          "verified_at": "2027-01-01T00:00:00Z",
+          "valid_until": "2027-01-12T16:00:00Z",
+          "ends_at": "2027-01-01T01:00:00Z",
+          "status": "expired",
+          "claim_url": "https://pixel.example/apply",
+          "category": "game",
+          "quota": "永久入库",
+          "cycle": "一次性",
+          "capabilities": [
+            "desktop"
+          ],
+          "protocols": [],
+          "history": [
+            {
+              "at": "2026-12-31T01:00:00Z",
+              "text": "加入样刊，记录原始领取条件"
+            },
+            {
+              "at": "2027-01-01T00:00:00Z",
+              "text": "活动已结束，保留历史说明供查阅。"
+            }
+          ],
+          "compatibility": []
+        }
+      },
+      {
+        "id": "ink",
+        "revision": 2,
+        "kind": "deal",
+        "channel": "deals",
+        "title": "墨点图像生成 · 条件复核中",
+        "summary": "服务商调整了申请条件，暂不建议领取。",
+        "publisher": "墨点",
+        "published_at": "2026-12-30T15:00:00Z",
+        "updated_at": "2027-01-01T00:00:00Z",
+        "url": "https://tidetrace.example/deals/ink",
+        "ai_assisted": false,
+        "deal": {
+          "price_minor": 0,
+          "currency": "CNY",
+          "region": "示例地区",
+          "platform": "Web",
+          "conditions": "服务商调整了申请条件，暂不建议领取。",
+          "payment_required": null,
+          "auto_renew": null,
+          "verified_at": "2027-01-01T00:00:00Z",
+          "valid_until": "2027-01-12T16:00:00Z",
+          "ends_at": null,
+          "status": "changed",
+          "claim_url": "https://ink.example/apply",
+          "category": "ai",
+          "quota": "40 张图像",
+          "cycle": "每月",
+          "capabilities": [
+            "image"
+          ],
+          "protocols": [],
+          "history": [
+            {
+              "at": "2026-12-31T01:00:00Z",
+              "text": "加入样刊，记录原始领取条件"
+            },
+            {
+              "at": "2027-01-01T00:00:00Z",
+              "text": "服务商调整了申请条件，暂不建议领取。"
+            }
+          ],
+          "compatibility": []
+        }
+      }
+    ],
+    "placements": [
+      {
+        "slot": "home_lead",
+        "item_id": "signal",
+        "label": "编辑精选",
+        "starts_at": "2026-12-31T20:00:00Z",
+        "ends_at": "2027-01-09T00:00:00Z"
+      }
+    ],
+    "messages": [
+      {
+        "id": "welcome",
+        "category": "announcement",
+        "title": "正在浏览离线样刊",
+        "text": "本期故事、额度与链接均为虚构示例。你可以直接订阅自己的 RSS。",
+        "starts_at": "2026-12-25T00:00:00Z",
+        "ends_at": "2030-01-01T00:00:00Z",
+        "banner": true
+      },
+      {
+        "id": "field-notes",
+        "category": "founder",
+        "title": "创始人手记 · 给阅读留一点空白",
+        "text": "为什么我们把推荐和订阅分开。",
+        "item_id": "letter",
+        "starts_at": "2026-12-24T00:00:00Z",
+        "ends_at": "2030-01-01T00:00:00Z",
+        "banner": false
+      },
+      {
+        "id": "workshop",
+        "category": "update",
+        "title": "发现潮迹工坊",
+        "text": "你可以从模板开始，离线调整阅读体验。",
+        "starts_at": "2026-12-25T00:00:00Z",
+        "ends_at": "2030-01-01T00:00:00Z",
+        "banner": false
+      }
+    ],
+    "previous": null,
+    "demo": true
+  },
+  "withdrawals": {
+    "sequence": 42,
+    "entries": [
+      {
+        "id": "retired",
+        "revision": 2,
+        "reason": "样例授权已到期"
+      }
+    ]
+  },
+  "details": {
+    "signal": {
+      "id": "signal",
+      "revision": 3,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "先说结论：本次变化针对个人测试方案，团队用户不在调整范围内。"
+        },
+        {
+          "type": "heading",
+          "text": "为什么调整？"
+        },
+        {
+          "type": "paragraph",
+          "text": "示例公告没有解释调整原因。我们把已经确认的变化和待核实的问题分开记录。"
+        },
+        {
+          "type": "heading",
+          "text": "先检查自己的额度"
+        },
+        {
+          "type": "paragraph",
+          "text": "核对套餐、刷新时区与已领额度的到期日。如果你的服务仍显示旧日期，应以服务商最新说明为准。"
+        },
+        {
+          "type": "quote",
+          "text": "不要把网页端免费的对话次数当作可用于应用开发的 API 额度。"
+        }
+      ],
+      "references": [
+        {
+          "publisher": "星港实验室",
+          "title": "最初公告：试行按月刷新",
+          "url": "https://starport.example/notes/1",
+          "published_at": "2026-12-29T01:00:00Z"
+        },
+        {
+          "publisher": "开发者支持中心",
+          "title": "补充适用范围",
+          "url": "https://starport.example/notes/2",
+          "published_at": "2026-12-30T09:00:00Z"
+        },
+        {
+          "publisher": "星港实验室",
+          "title": "更正切换日期",
+          "url": "https://starport.example/notes/3",
+          "published_at": "2027-01-01T06:00:00Z"
+        }
+      ],
+      "timeline": [
+        {
+          "id": "step1",
+          "title": "最初公告：试行按月刷新",
+          "text": "新方案最初只说明个人用户的每月额度，未写明已有额度如何处理。",
+          "at": "2026-12-29T01:00:00Z",
+          "revision": 1,
+          "references": [
+            {
+              "publisher": "星港实验室",
+              "title": "最初公告：试行按月刷新",
+              "url": "https://starport.example/notes/1",
+              "published_at": "2026-12-29T01:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "step2",
+          "title": "补充适用范围",
+          "text": "团队账号沿用旧方案。已领取的试用额度在原期限内仍然有效。",
+          "at": "2026-12-30T09:00:00Z",
+          "revision": 2,
+          "references": [
+            {
+              "publisher": "开发者支持中心",
+              "title": "补充适用范围",
+              "url": "https://starport.example/notes/2",
+              "published_at": "2026-12-30T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "step3",
+          "title": "更正切换日期",
+          "text": "示例服务商将切换日从 1 月 2 日更正为 1 月 5 日。新用量上限以控制台为准。",
+          "at": "2027-01-01T06:00:00Z",
+          "revision": 3,
+          "references": [
+            {
+              "publisher": "星港实验室",
+              "title": "更正切换日期",
+              "url": "https://starport.example/notes/3",
+              "published_at": "2027-01-01T06:00:00Z"
+            }
+          ]
+        }
+      ],
+      "correction": "切换日期已从 1 月 2 日更正为 1 月 5 日。"
+    },
+    "letter": {
+      "id": "letter",
+      "revision": 1,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "我喜欢翻完报纸最后一页时的感觉。一天有许多值得知道的事，但我不想一个接一个地追下去。"
+        },
+        {
+          "type": "heading",
+          "text": "一期应该有结尾"
+        },
+        {
+          "type": "paragraph",
+          "text": "整理一份简报，最难的决定常常是舍弃什么。把可以晚些再看的东西先放下，给重要的变化多留一点解释的空间。"
+        },
+        {
+          "type": "heading",
+          "text": "两个入口，两种选择"
+        },
+        {
+          "type": "paragraph",
+          "text": "编辑可以在首页表达判断，也应该为自己的判断署名。走进订阅页，你选择的内容就只按你的方式出现。"
+        },
+        {
+          "type": "quote",
+          "text": "今天已经读完，不妨合上屏幕，去看看身边的风景。"
+        }
+      ],
+      "references": []
+    },
+    "harbor": {
+      "id": "harbor",
+      "revision": 1,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "天色还没亮，观测员先检查昨天最后一次上传的数据。本篇用一座虚构的近岸观测站解释它的工作方式。"
+        },
+        {
+          "type": "heading",
+          "text": "同一个时间点"
+        },
+        {
+          "type": "paragraph",
+          "text": "观测站会记录每个探头的采样时刻。把时钟对齐后，才可能把一阵风和水面起伏联系起来。"
+        },
+        {
+          "type": "heading",
+          "text": "空缺也是结果"
+        },
+        {
+          "type": "paragraph",
+          "text": "通信中断的时段需要明确标注。用相邻测量值填补空白或许适合演示，却不能冒充现场原始记录。"
+        },
+        {
+          "type": "heading",
+          "text": "读一张图"
+        },
+        {
+          "type": "paragraph",
+          "text": "先看坐标轴的单位，再看测量的起止时刻，最后区分每日变化与长期趋势。"
+        }
+      ],
+      "references": []
+    },
+    "pocket": {
+      "id": "pocket",
+      "revision": 1,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "原型展示了低功耗屏幕和本地日历的配合方式。演示中展示了离线周视图和按键切换，但未给出量产日期。"
+        },
+        {
+          "type": "paragraph",
+          "text": "续航和实际售价仍待验证。"
+        }
+      ],
+      "references": [
+        {
+          "publisher": "纸间实验室",
+          "url": "https://journal.example/stories/pocket",
+          "published_at": "2026-12-31T21:00:00Z",
+          "title": "电子纸小屏开始尝试本地日程提醒"
+        }
+      ]
+    },
+    "atlas": {
+      "id": "atlas",
+      "revision": 1,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "一个链接能指向原文，但不保证它一直可以访问。先把来源、标题和存入时间保存在一起。"
+        },
+        {
+          "type": "heading",
+          "text": "可迁移比多一个按钮重要"
+        },
+        {
+          "type": "paragraph",
+          "text": "选择可以导出数据的阅读工具。用数十条书签试一次导出和恢复，比阅读一张长长的功能对照表更有用。"
+        },
+        {
+          "type": "heading",
+          "text": "检查离线能力"
+        },
+        {
+          "type": "paragraph",
+          "text": "关闭网络，再打开你真正需要阅读的那篇文章。若来源只提供摘要，先确认你有权限保存正文。"
+        }
+      ],
+      "references": []
+    },
+    "night": {
+      "id": "night",
+      "revision": 1,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "测试版支持按说话人的变化分段。重叠语音、环境噪声和远距离收音仍可能导致误判。"
+        },
+        {
+          "type": "paragraph",
+          "text": "原始录音和文字稿的保存策略需分别检查。"
+        }
+      ],
+      "references": [
+        {
+          "publisher": "微光通讯",
+          "url": "https://journal.example/stories/night",
+          "published_at": "2026-12-31T15:00:00Z",
+          "title": "端侧语音笔记加入说话人分段"
+        }
+      ]
+    },
+    "exhibit": {
+      "id": "exhibit",
+      "revision": 1,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "样刊中的虚构策展项目把城市分为海边、车站和小巷三段，不同路线对应不同时间采集的环境声。"
+        }
+      ],
+      "references": [
+        {
+          "publisher": "海岸周刊",
+          "url": "https://journal.example/stories/exhibit",
+          "published_at": "2026-12-31T12:00:00Z",
+          "title": "周末声音展：在港口听见一座城市"
+        }
+      ]
+    },
+    "open-desk": {
+      "id": "open-desk",
+      "revision": 1,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "表格对照工具可以在一处展示两个版本的记录。若列单位变化，先核对单位再比较数值。"
+        }
+      ],
+      "references": [
+        {
+          "publisher": "开源简讯",
+          "url": "https://journal.example/stories/open-desk",
+          "published_at": "2026-12-31T09:00:00Z",
+          "title": "公共数据表格有了更直观的版本对照"
+        }
+      ]
+    },
+    "starport": {
+      "id": "starport",
+      "revision": 2,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "本条仅用于演示如何核实领取条件，不对应真实商品或服务。"
+        },
+        {
+          "type": "heading",
+          "text": "权益与限制"
+        },
+        {
+          "type": "paragraph",
+          "text": "100 万 tokens，每月。面向个人开发者，须完成邮箱验证，不支持团队账号。"
+        },
+        {
+          "type": "heading",
+          "text": "使用前检查"
+        },
+        {
+          "type": "paragraph",
+          "text": "核实服务商域名、地区与续订条件。潮迹不代为填写账号或付款。"
+        }
+      ],
+      "references": [
+        {
+          "publisher": "星港实验室",
+          "url": "https://starport.example/apply",
+          "published_at": "2026-12-31T01:00:00Z",
+          "title": "样例服务条款"
+        }
+      ]
+    },
+    "paper": {
+      "id": "paper",
+      "revision": 2,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "本条仅用于演示如何核实领取条件，不对应真实商品或服务。"
+        },
+        {
+          "type": "heading",
+          "text": "权益与限制"
+        },
+        {
+          "type": "paragraph",
+          "text": "30 天专业版，一次性。仅限首次订阅。体验结束按标准月费续订，须提前取消。"
+        },
+        {
+          "type": "heading",
+          "text": "使用前检查"
+        },
+        {
+          "type": "paragraph",
+          "text": "核实服务商域名、地区与续订条件。潮迹不代为填写账号或付款。"
+        }
+      ],
+      "references": [
+        {
+          "publisher": "纸鸢工作室",
+          "url": "https://paper.example/apply",
+          "published_at": "2026-12-31T01:00:00Z",
+          "title": "样例服务条款"
+        }
+      ]
+    },
+    "dock": {
+      "id": "dock",
+      "revision": 2,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "本条仅用于演示如何核实领取条件，不对应真实商品或服务。"
+        },
+        {
+          "type": "heading",
+          "text": "权益与限制"
+        },
+        {
+          "type": "paragraph",
+          "text": "500 构建分钟，每月。仅个人开源仓库，超出额度后暂停。"
+        },
+        {
+          "type": "heading",
+          "text": "使用前检查"
+        },
+        {
+          "type": "paragraph",
+          "text": "核实服务商域名、地区与续订条件。潮迹不代为填写账号或付款。"
+        }
+      ],
+      "references": [
+        {
+          "publisher": "泊坞开发者计划",
+          "url": "https://dock.example/apply",
+          "published_at": "2026-12-31T01:00:00Z",
+          "title": "样例服务条款"
+        }
+      ]
+    },
+    "cloud-chat": {
+      "id": "cloud-chat",
+      "revision": 2,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "本条仅用于演示如何核实领取条件，不对应真实商品或服务。"
+        },
+        {
+          "type": "heading",
+          "text": "权益与限制"
+        },
+        {
+          "type": "paragraph",
+          "text": "20 次网页对话，每日。仅网页端，不可作为 API 接入潮迹工坊。"
+        },
+        {
+          "type": "heading",
+          "text": "使用前检查"
+        },
+        {
+          "type": "paragraph",
+          "text": "核实服务商域名、地区与续订条件。潮迹不代为填写账号或付款。"
+        }
+      ],
+      "references": [
+        {
+          "publisher": "云笺",
+          "url": "https://cloud-chat.example/apply",
+          "published_at": "2026-12-31T01:00:00Z",
+          "title": "样例服务条款"
+        }
+      ]
+    },
+    "pixel": {
+      "id": "pixel",
+      "revision": 2,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "本条仅用于演示如何核实领取条件，不对应真实商品或服务。"
+        },
+        {
+          "type": "heading",
+          "text": "权益与限制"
+        },
+        {
+          "type": "paragraph",
+          "text": "永久入库，一次性。活动已结束，保留历史说明供查阅。"
+        },
+        {
+          "type": "heading",
+          "text": "使用前检查"
+        },
+        {
+          "type": "paragraph",
+          "text": "核实服务商域名、地区与续订条件。潮迹不代为填写账号或付款。"
+        }
+      ],
+      "references": [
+        {
+          "publisher": "像素画廊",
+          "url": "https://pixel.example/apply",
+          "published_at": "2026-12-31T01:00:00Z",
+          "title": "样例服务条款"
+        }
+      ]
+    },
+    "ink": {
+      "id": "ink",
+      "revision": 2,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "本条仅用于演示如何核实领取条件，不对应真实商品或服务。"
+        },
+        {
+          "type": "heading",
+          "text": "权益与限制"
+        },
+        {
+          "type": "paragraph",
+          "text": "40 张图像，每月。服务商调整了申请条件，暂不建议领取。"
+        },
+        {
+          "type": "heading",
+          "text": "使用前检查"
+        },
+        {
+          "type": "paragraph",
+          "text": "核实服务商域名、地区与续订条件。潮迹不代为填写账号或付款。"
+        }
+      ],
+      "references": [
+        {
+          "publisher": "墨点",
+          "url": "https://ink.example/apply",
+          "published_at": "2026-12-31T01:00:00Z",
+          "title": "样例服务条款"
+        }
+      ]
+    }
+  }
+}

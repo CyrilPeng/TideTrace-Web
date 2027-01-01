@@ -1,0 +1,77 @@
+{
+  "at": "2027-01-01T12:00:00Z",
+  "cases": [
+    {
+      "name": "major",
+      "path": "/manifest/major",
+      "value": 2,
+      "expect": "reject"
+    },
+    {
+      "name": "cross-origin",
+      "path": "/manifest/home",
+      "value": "https://static.tidetrace.example/v1/releases/42/home.json",
+      "expect": "reject"
+    },
+    {
+      "name": "reverse",
+      "path": "/manifest/sequence",
+      "value": 41,
+      "expect": "reject"
+    },
+    {
+      "name": "mismatch",
+      "path": "/home/sequence",
+      "value": 43,
+      "expect": "reject"
+    },
+    {
+      "name": "withdrawal",
+      "path": "/withdrawals/entries/0/id",
+      "value": "letter",
+      "expect": "suppress"
+    },
+    {
+      "name": "incompatible",
+      "path": "/home/items/2/kind",
+      "value": "future-document",
+      "expect": "skip"
+    },
+    {
+      "name": "expired",
+      "path": "/home/items/8/deal/valid_until",
+      "value": "2027-01-01T12:00:00Z",
+      "expect": "disable"
+    },
+    {
+      "name": "expired-offer",
+      "path": "/home/items/8/deal/ends_at",
+      "value": "2027-01-01T11:59:59Z",
+      "expect": "disable"
+    },
+    {
+      "name": "review",
+      "path": "/home/items/8/deal/status",
+      "value": "pending",
+      "expect": "disable"
+    },
+    {
+      "name": "invalid-claim",
+      "path": "/home/items/8/deal/claim_url",
+      "value": "javascript:void(0)",
+      "expect": "reject"
+    },
+    {
+      "name": "revision",
+      "path": "/details/letter/revision",
+      "value": 8,
+      "expect": "reject"
+    },
+    {
+      "name": "no-citation",
+      "path": "/details/pocket/references",
+      "value": [],
+      "expect": "reject"
+    }
+  ]
+}
