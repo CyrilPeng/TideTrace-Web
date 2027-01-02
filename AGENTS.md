@@ -2,7 +2,7 @@
 
 ## 开工与交接
 
-- 先读 [README](README.md)、[阶段看板](docs/PROGRESS.md)、[决策记录](docs/adr/0001-baseline.md)和[验收计划](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/06-delivery.md)。规划、已实现、已验证、已发布分别标记，不根据文档推断功能已存在。
+- 先读 [README](README.md)、[开发指南](docs/DEVELOPMENT.md)、[阶段看板](docs/PROGRESS.md)、[决策记录](docs/adr/0001-baseline.md)和[验收计划](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/06-delivery.md)。规划、已实现、已验证、已发布分别标记，不根据文档推断功能已存在。
 - 本仓负责Astro 官网、公开内容与 Vue 福利雷达。优先关联 W01、W02、W04、D03–D06、L01。先确认可观察行为与失败场景，再改契约、实现与验证。
 - 多人或多 Agent 并行时，先约定互斥的文件范围、依赖版本和验收目标。执行者只改约定文件；由集成人统一处理共享入口、进度、变更记录、提交和推送。不要重置、暂存或覆盖别人的改动。
 - 可逆的技术细节在任务内验证；涉及新增费用、正式身份、对外发布、数据授权或首发范围变化，先说明影响并获维护者确认。

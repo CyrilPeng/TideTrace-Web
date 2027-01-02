@@ -4,6 +4,8 @@
 
 当前已有可构建的 Astro + Vue 合成候选站点，包含官网、文章、事件、作者、下载指引和可独立使用的福利雷达。默认构建只使用离线样刊，不包含真实内容库，也尚未部署到正式域名。
 
+[开发指南](docs/DEVELOPMENT.md) · [当前进度](docs/PROGRESS.md) · [ADR 0004](docs/adr/0004-optional-benefits.md)
+
 ## 本地原型
 
 ```sh
