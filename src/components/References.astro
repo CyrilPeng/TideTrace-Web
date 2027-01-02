@@ -1,20 +1,22 @@
 ---
 import type { Reference } from '../lib/protocol.ts'
 import { external } from '../lib/site.ts'
-import { dateTime } from '../lib/benefits.ts'
+import { canLinkFromContent, dateTime } from '../lib/benefits.ts'
 import Icon from './Icon.astro'
 interface Props { entries: Reference[], claim?: string | null }
 const { entries, claim } = Astro.props
 ---
 <ul class="references">
   {entries.map(entry => {
-    const linked = external(entry.url) && entry.url !== claim
+    const available = external(entry.url)
+    const linked = available && canLinkFromContent(entry.url, claim)
     const label = entry.title || entry.publisher
     const host = new URL(entry.url).hostname
     return <li>
       {linked ? <a href={entry.url} target="_blank" rel="noopener noreferrer">{label} <Icon name="up" size={15}/></a> : <strong>{label}</strong>}
       <div class="meta"><span>{entry.publisher} · {host}</span><time datetime={entry.published_at}>发布于 {dateTime(entry.published_at)}</time></div>
-      {!linked && <span class="meta">{external(entry.url) ? '与申请入口同址，须先核对时效' : '演示来源 · ' + entry.url}</span>}
+      {!available && <span class="meta">演示来源 · {entry.url}</span>}
+      {available && !linked && <span class="meta">{claim === null ? '申请入口已停用，仅展示出处信息' : '与申请入口同址，须先核对时效'}</span>}
     </li>
   })}
 </ul>

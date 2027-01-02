@@ -16,9 +16,8 @@ export function isIsoUtc(value: string) {
 const utc = z.string().refine(isIsoUtc, '需要带毫秒或不带小数的 ISO UTC 时间')
 
 export function publicDistributionUrl(value: string) {
-  if (!publicUrl(value)) return false
+  if (!publicUrl(value) || /[?#]/.test(value)) return false
   const url = new URL(value)
-  if (url.search || url.hash) return false
   const hostname = url.hostname.toLowerCase()
   if (!/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(hostname)) return false
   return !/(?:^|\.)(?:localhost|local|internal|lan|home|corp)$/.test(hostname)
@@ -57,6 +56,9 @@ export const releaseCatalogSchema = z.object({
 }).strict().superRefine((catalog, context) => {
   const keys = new Set<string>()
   for (const entry of catalog.releases) {
+    if (Date.parse(entry.releasedAt) > Date.parse(catalog.generatedAt)) {
+      context.addIssue({ code: 'custom', message: '更新目录生成时间早于版本发布日期' })
+    }
     const key = JSON.stringify([entry.platform, entry.arch, entry.version, entry.channel])
     if (keys.has(key)) context.addIssue({ code: 'custom', message: '更新目录包含重复发布记录' })
     keys.add(key)
@@ -102,9 +104,6 @@ export function createReleaseCatalog(config: Publication): ReleaseCatalog {
     }
   }).sort((left, right) => right.releasedAt.localeCompare(left.releasedAt)
     || left.platform.localeCompare(right.platform) || left.arch.localeCompare(right.arch))
-  if (releases.some(entry => Date.parse(entry.releasedAt) > Date.parse(config.updates.generatedAt))) {
-    throw new Error('更新目录生成时间早于版本发布日期')
-  }
   return parseReleaseCatalog({
     schemaVersion: 1,
     revision: config.updates.revision,

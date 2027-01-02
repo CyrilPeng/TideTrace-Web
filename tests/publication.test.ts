@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { checkContent, loadSite, sha256, verifyReleases, type Publication, type Release } from '../src/lib/publication.ts'
+import { checkContent, loadSite, sha256, siteSnapshotKey, verifyReleases, type Publication, type Release } from '../src/lib/publication.ts'
 import { parseEdition, readWithdrawalState, type Edition } from '../src/lib/protocol.ts'
 
 const path = 'contracts/v1/fixtures/edition.json'
@@ -54,6 +54,79 @@ test('首页和详情整段缺失，仍能提取撤回并合并到上期', () =>
   const replay = parseEdition(JSON.parse(bytes.toString()), api, recovery)
   assert.ok(!replay.home.items.some(card => card.id === 'starport'))
   assert.equal(replay.details.starport, undefined)
+})
+
+const press = { ...config, site: 'https://press.tidetrace.alt', hosts: [], previous: { sequence: 0, entries: [] } }
+
+function issue(sequence: number, ids: string[]) {
+  const generated = '2025-06-0' + sequence + 'T00:00:00Z'
+  const directory = '/v1/releases/' + sequence + '/'
+  const items = ids.map(id => ({
+    id, kind: 'original', revision: 1, channel: 'field', publisher: '观测站', title: id,
+    author_id: 'recorder', byline: '记录员', published_at: '2025-06-01T00:00:00Z',
+    updated_at: '2025-06-01T00:00:00Z', ai_assisted: false, url: press.site + '/article/' + id,
+  }))
+  return {
+    manifest: { major: 1, sequence, generated_at: generated, home: directory + 'home.json', withdrawals: directory + 'withdrawals.json' },
+    home: {
+      sequence, edition_id: 'issue-' + sequence, channels: [{ id: 'field', title: '观测' }], items, placements: [],
+      previous: sequence === 1 ? null : '/v1/releases/' + (sequence - 1) + '/home.json',
+    },
+    details: Object.fromEntries(ids.map(id => [id, { id, revision: 1, references: [], blocks: [{ type: 'paragraph', text: id }] }])),
+    withdrawals: { sequence, entries: [] as Edition['withdrawals']['entries'] },
+  }
+}
+
+test('累计发布两期，往期卡片和详情继续可读，新类型有配对详情时仍跳过', () => {
+  const first = parseEdition(issue(1, ['harbor']), api)
+  checkContent(first, press)
+  const input = issue(2, ['harbor', 'log', 'future'])
+  input.home.items[2]!.kind = 'future-document'
+  const next = parseEdition(input, api, first.withdrawals)
+  checkContent(next, { ...press, previous: first.withdrawals })
+  assert.deepEqual(next.home.items.map(item => item.id), ['harbor', 'log'])
+  assert.deepEqual(next.details.harbor, first.details.harbor)
+  assert.equal(next.skipped, 1)
+})
+
+test('生产校验拒绝缺少卡片的孤立详情，保留上期完整内容', () => {
+  const first = parseEdition(issue(1, ['harbor']), api)
+  for (const id of ['harbor', '__proto__']) {
+    const input = issue(2, [id, 'log'])
+    input.home.items.shift()
+    const candidate = parseEdition(input, api, first.withdrawals)
+    assert.equal(candidate.details[id], undefined)
+    assert.throws(() => checkContent(candidate, { ...press, previous: first.withdrawals }), /详情缺少对应卡片/)
+  }
+  assert.equal(first.home.items[0]!.id, 'harbor')
+  assert.equal(first.details.harbor!.blocks[0]!.text, 'harbor')
+})
+
+test('当期及已知撤回优先，残留详情和旧卡片不会复活', () => {
+  const previous = { sequence: 1, entries: [{ id: 'harbor', revision: 2, reason: '上期撤回' }] }
+  const input = issue(2, ['harbor', 'log', 'kept'])
+  input.home.items = input.home.items.filter(item => item.id === 'kept')
+  input.withdrawals.entries.push({ id: 'log', revision: 2, reason: '本期撤回' })
+  const next = parseEdition(input, api, previous)
+  checkContent(next, { ...press, previous })
+  assert.deepEqual(Object.keys(next.details), ['kept'])
+  assert.deepEqual(next.withdrawals.entries.map(entry => entry.id), ['harbor', 'log'])
+})
+
+test('内容相同的站点也随分发修订、直装或商店撤下、源码和唤起能力变化失效', () => {
+  const key = (releases: Release[], updates = config.updates) =>
+    siteSnapshotKey(config.editionSha256, config.previous, { updates, releases })
+  const store: Release = { ...release, channel: 'store', store: 'https://store.invalid/app', package: undefined }
+  const removed: Release = { ...release, state: 'removed', reason: '已撤下' }
+  const current = key([release, store])
+  assert.equal(key(structuredClone([release, store])), current)
+  const repacked = { ...release, package: { ...release.package, file: 'artifacts/' + release.package.sha256 } }
+  assert.equal(key([repacked, store]), current)
+  assert.notEqual(key([release, store], { ...config.updates, revision: 2 }), current)
+  assert.notEqual(key([removed, store]), current)
+  assert.notEqual(key([release, { ...removed, channel: 'store' }]), current)
+  assert.notEqual(key([{ ...release, source: { ...release.source, url: release.source.url + '-new' } }, store]), current)
+  assert.notEqual(key([{ ...release, supportsDealLinks: false }, store]), current)
 })
 
 test('核对本地替身文件摘要、渠道与源码，拒绝混包、错误域名和实验版', () => {

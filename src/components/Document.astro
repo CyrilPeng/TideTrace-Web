@@ -1,10 +1,12 @@
 ---
 import type { Card } from '../lib/protocol.ts'
+import { canLinkFromContent } from '../lib/benefits.ts'
 import { detailOf, external } from '../lib/site.ts'
 import Icon from './Icon.astro'
 interface Props { item: Card }
 const { item } = Astro.props
 const { blocks } = detailOf(item)
+const canLink = (url: string) => external(url) && canLinkFromContent(url, item.deal?.claim_url)
 ---
 <div class="prose">
   {blocks.map((block, index) => {
@@ -12,11 +14,11 @@ const { blocks } = detailOf(item)
     if (block.type === 'quote') return <blockquote>{block.text}</blockquote>
     if (block.type === 'code') return <pre><code>{block.text}</code></pre>
     if (block.type === 'image' && block.url) return <figure>
-      {external(block.url) && <img src={block.url} alt={block.text} loading="lazy" referrerpolicy="no-referrer"/>}
+      {canLink(block.url) && <img src={block.url} alt={block.text} loading="lazy" referrerpolicy="no-referrer"/>}
       <figcaption>{block.text}</figcaption>
     </figure>
     if (block.type === 'link' && block.url) return <p>
-      {external(block.url) && block.url !== item.deal?.claim_url ? <a href={block.url} target="_blank" rel="noreferrer">{block.text} <Icon name="up" size={16}/></a> : block.text}
+      {canLink(block.url) ? <a href={block.url} target="_blank" rel="noreferrer">{block.text} <Icon name="up" size={16}/></a> : block.text}
       <span class="meta">{new URL(block.url).hostname}</span>
     </p>
     return <p>{block.text}</p>

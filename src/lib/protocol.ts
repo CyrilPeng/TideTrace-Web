@@ -142,19 +142,22 @@ export function parseEdition(input: unknown, api: string, previous?: SnapshotSta
   requireUnique(home.channels, '频道')
   requireUnique(home.messages, '消息')
   const channels = new Set(home.channels.map(channel => channel.id))
-  const source = z.record(identifier, z.unknown()).parse(envelope.details)
+  const source = envelope.details as Record<string, unknown>
+  z.record(identifier, z.unknown()).parse(source)
+  const unpaired = new Set(Object.keys(source))
   const details: Record<string, Detail> = Object.create(null)
   const items: Card[] = []
   let skipped = 0
   for (const inputCard of home.items) {
     const { id, kind } = z.object({ id: identifier, kind: label }).parse(inputCard)
+    unpaired.delete(id)
     if (removed.has(id)) continue
     if (!kindSchema.safeParse(kind).success) {
       skipped++
       continue
     }
     const card = cardSchema.parse(inputCard)
-    const detail = detailSchema.parse(source[id])
+    const detail = detailSchema.parse(Object.hasOwn(source, id) ? source[id] : undefined)
     validateCard(card, detail, channels)
     items.push(card)
     details[id] = detail
@@ -163,5 +166,6 @@ export function parseEdition(input: unknown, api: string, previous?: SnapshotSta
   const published = new Set(items.map(item => item.id))
   const placements = home.placements.filter(entry => published.has(entry.item_id))
   const messages = home.messages.filter(entry => !entry.item_id || published.has(entry.item_id))
-  return { manifest: envelope.manifest, home: { ...home, items, placements, messages }, withdrawals, details, skipped }
+  const hasOrphanDetails = Array.from(unpaired).some(id => !removed.has(id))
+  return { manifest: envelope.manifest, home: { ...home, items, placements, messages }, withdrawals, details, skipped, hasOrphanDetails }
 }

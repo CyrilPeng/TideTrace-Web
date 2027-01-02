@@ -8,6 +8,14 @@ export const states = {
 export type State = keyof typeof states
 export type Timing = Pick<Deal, 'status' | 'verified_at' | 'valid_until' | 'ends_at'>
 
+export function canLinkFromContent(url: string, claim: string | null | undefined) {
+  if (claim === undefined) return true
+  if (claim === null) return false
+  const target = new URL(url)
+  const application = new URL(claim)
+  return target.origin !== application.origin || target.pathname !== application.pathname || target.search !== application.search
+}
+
 export function dealState(deal: Timing, now: number): State {
   if (deal.status === 'expired' || (deal.ends_at && now >= Date.parse(deal.ends_at))) return 'expired'
   if (deal.status !== 'verified') return deal.status

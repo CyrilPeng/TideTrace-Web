@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { cost, dealState, payment, renewal, activeWindow } from '../src/lib/benefits.ts'
+import { cost, dealState, payment, renewal, activeWindow, canLinkFromContent } from '../src/lib/benefits.ts'
 import { parseEdition, readWithdrawalState, route, type Edition } from '../src/lib/protocol.ts'
 
 const api = 'https://api.tidetrace.example'
@@ -84,6 +84,39 @@ test('时效为左闭右开，重返前台、未核实、过期和无可信时�
   const placement = fixture().home.placements[0]!
   assert.ok(activeWindow(placement, Date.parse(placement.starts_at)))
   assert.ok(!activeWindow(placement, Date.parse(placement.ends_at)))
+})
+
+test('暂停后同修订清空领取地址，原有正文与出处只能展示文字', () => {
+  const input = fixture()
+  const card = input.home.items.find(item => item.id === 'paper')!
+  const detail = input.details.paper!
+  const original = card.deal!.claim_url!
+  detail.blocks.push({ type: 'link', text: '原申请入口', url: original })
+  detail.references[0]!.url = original
+  card.deal!.status = 'paused'
+  card.deal!.claim_url = null
+  const next = parseEdition(input, api)
+  const paused = next.home.items.find(item => item.id === card.id)!
+  assert.equal(paused.revision, detail.revision)
+  assert.equal(canLinkFromContent(next.details.paper!.blocks.at(-1)!.url!, paused.deal?.claim_url), false)
+  assert.equal(canLinkFromContent(next.details.paper!.references[0]!.url, paused.deal?.claim_url), false)
+})
+
+test('正文和出处区分普通文章、清空领取地址的福利及等价领取地址', () => {
+  const claim = 'https://provider.example/apply'
+  const terms = 'https://provider.example/terms'
+  const image = 'https://static.tidetrace.example/photo.png'
+  for (const url of [claim, terms, image]) {
+    assert.equal(canLinkFromContent(url, undefined), true)
+    assert.equal(canLinkFromContent(url, null), false)
+  }
+  for (const url of [claim, claim + '#step', 'https://PROVIDER.example:443/apply', 'https://provider.example/start/../apply']) {
+    assert.equal(canLinkFromContent(url, claim), false)
+    assert.equal(canLinkFromContent(url, claim + '#offer'), false)
+  }
+  assert.equal(canLinkFromContent(terms, claim), true)
+  assert.equal(canLinkFromContent(image, claim), true)
+  assert.equal(canLinkFromContent(claim + '?page=terms', claim + '?page=apply'), true)
 })
 
 test('成本按货币最小单位，未知条件独立展示', () => {

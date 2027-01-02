@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { audit } from '../scripts/audit.ts'
 import type { Card } from '../src/lib/protocol.ts'
-import { sha256, type Publication } from '../src/lib/publication.ts'
+import { parsePublication, sha256, siteSnapshotKey, type Publication } from '../src/lib/publication.ts'
 
 const site = 'https://press.tidetrace.alt'
 const identity = {
@@ -19,6 +19,15 @@ const common = {
   revision: 1, channel: 'field', publisher: '离线编辑部', ai_assisted: false,
   published_at: generatedAt, updated_at: generatedAt,
 }
+const claim = 'https://charts.tidetrace.alt/access'
+const claimLink = 'https://CHARTS.tidetrace.alt:443/access'
+const claimReference = claim + '#apply'
+const termsImage = 'https://static.press.tidetrace.alt/terms.png'
+const terms = {
+  price_minor: 0, currency: 'CNY', region: '离线港', platform: 'Web', conditions: '每月一次',
+  payment_required: false, auto_renew: false, verified_at: generatedAt, valid_until: '2099-01-01T00:00:00Z',
+  ends_at: null, claim_url: claim,
+}
 const items = [
   {
     ...common, id: 'log', kind: 'original', title: '观测日志', url: site + '/article/log',
@@ -27,11 +36,15 @@ const items = [
   { ...common, id: 'tide', kind: 'event', title: '潮位变化', url: site + '/event/tide' },
   {
     ...common, id: 'charts', kind: 'deal', title: '潮位图表', url: site + '/deals/charts',
-    deal: {
-      price_minor: 0, currency: 'CNY', region: '离线港', platform: 'Web', conditions: '每月一次',
-      payment_required: false, auto_renew: false, verified_at: generatedAt, valid_until: '2099-01-01T00:00:00Z',
-      ends_at: null, status: 'verified', claim_url: 'https://charts.tidetrace.alt/access',
-    },
+    deal: { ...terms, status: 'verified' },
+  },
+  {
+    ...common, id: 'expired', kind: 'deal', title: '已结束图表', url: site + '/deals/expired',
+    deal: { ...terms, status: 'expired' },
+  },
+  {
+    ...common, id: 'paused', kind: 'deal', title: '暂停图表', url: site + '/deals/paused',
+    deal: { ...terms, status: 'paused', claim_url: null },
   },
 ] satisfies Card[]
 const edition = Buffer.from(JSON.stringify({
@@ -44,7 +57,13 @@ const edition = Buffer.from(JSON.stringify({
     items, placements: [], previous: null,
   },
   details: Object.fromEntries(items.map(item => [item.id, {
-    id: item.id, revision: item.revision, references: [], blocks: [{ type: 'paragraph', text: item.title }],
+    id: item.id, revision: item.revision,
+    references: [{ publisher: '离线港', title: '图表出处', url: claimReference, published_at: generatedAt }],
+    blocks: [
+      { type: 'paragraph', text: item.title },
+      { type: 'link', text: '图表入口', url: claimLink },
+      { type: 'image', text: '图表说明', url: termsImage },
+    ],
     timeline: item.kind === 'event' ? [{
       id: 'start', title: '开始观测', text: '记录潮位', at: generatedAt, revision: 1, references: [],
     }] : undefined,
@@ -97,6 +116,25 @@ try {
     buildAndCheck({
       ...identity, TIDETRACE_MODE: 'production', TIDETRACE_EDITION: editionPath, TIDETRACE_PUBLICATION: publicationPath,
     })
+    for (const path of ['article/log', 'deals/charts', 'deals/expired', 'deals/paused']) {
+      const html = readFileSync(join('dist', path, 'index.html'), 'utf8')
+      for (const text of ['图表入口', '图表出处', '图表说明']) assert.ok(html.includes(text), path)
+      assert.equal(html.includes('href="' + claimLink + '"'), path === 'article/log', path)
+      assert.equal(html.includes('href="' + claimReference + '"'), path === 'article/log', path)
+      assert.equal(html.includes('src="' + termsImage + '"'), path !== 'deals/paused', path)
+    }
+    const state = JSON.parse(readFileSync('dist/site-state.json', 'utf8'))
+    const withdrawals = { sequence: state.sequence, entries: state.entries }
+    const snapshot = siteSnapshotKey(sha256(edition), withdrawals, parsePublication(publication))
+    assert.equal(state.snapshotKey, snapshot)
+    assert.notEqual(state.snapshotKey, siteSnapshotKey(sha256(edition), withdrawals))
+    for (const path of ['', 'deals/charts', 'download', 'download/charts']) {
+      const html = readFileSync(join('dist', path, 'index.html'), 'utf8')
+      assert.ok(html.includes('data-snapshot="' + snapshot + '"'), path)
+      if (!path.startsWith('download')) continue
+      assert.ok(html.includes('href="https://static.press.tidetrace.alt/1.0.0/payload.txt"'), path)
+      assert.ok(html.includes('href="https://static.press.tidetrace.alt/1.0.0/source.txt"'), path)
+    }
     const developers = readFileSync('dist/developers/index.html', 'utf8')
     assert.ok(developers.includes('href="https://api.press.tidetrace.alt/v1/manifest.json"'))
     assert.ok(developers.includes('/tree/main/contracts/v1') && developers.includes('JSON Schema'))

@@ -3,7 +3,7 @@ import { closeSync, constants, fstatSync, openSync, readFileSync, readSync } fro
 import { dirname } from 'node:path'
 import { z } from 'zod'
 import { platformKeys } from './platforms.ts'
-import { parseEdition, publicUrl, route, type Edition } from './protocol.ts'
+import { parseEdition, publicUrl, route, type Edition, type SnapshotState } from './protocol.ts'
 import { publicationFile } from './publication-path.ts'
 import { isIsoUtc, publicDistributionUrl } from './releases.ts'
 
@@ -46,6 +46,15 @@ export function sha256(bytes: Buffer) {
   return createHash('sha256').update(bytes).digest('hex')
 }
 
+export function siteSnapshotKey(
+  editionSha256: string, withdrawals: SnapshotState, config?: Pick<Publication, 'updates' | 'releases'>,
+) {
+  const distribution = config ? [config.updates, config.releases] : []
+  const snapshot = [editionSha256, withdrawals, ...distribution]
+  const material = JSON.stringify(snapshot, (key, value) => key === 'file' ? undefined : value)
+  return sha256(Buffer.from(material))
+}
+
 export function fileDigest(path: string, expectedSize?: number) {
   const file = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0))
   const digest = createHash('sha256')
@@ -78,6 +87,7 @@ function checkLink(value: string, hosts: Set<string>) {
 
 export function checkContent(edition: Edition, config: Publication) {
   if (edition.home.demo) throw new Error('禁止发布合成样刊')
+  if (edition.hasOrphanDetails) throw new Error('未撤回的详情缺少对应卡片')
   if (config.previous.sequence === edition.manifest.sequence && config.previous.editionSha256 !== config.editionSha256) {
     throw new Error('同一发布批次对应不同总包')
   }
@@ -171,6 +181,6 @@ export function loadSite(environment: NodeJS.ProcessEnv) {
     supported = z.array(z.enum(platformKeys)).parse(environment.TIDETRACE_DEMO_APP?.split(',') ?? [])
   }
   const editionSha256 = sha256(bytes)
-  const snapshotKey = sha256(Buffer.from(JSON.stringify([editionSha256, edition.withdrawals])))
+  const snapshotKey = siteSnapshotKey(editionSha256, edition.withdrawals, config)
   return { demo, site, api, domain, edition, editionSha256, snapshotKey, supported, feedback, releases: config?.releases ?? [], config }
 }

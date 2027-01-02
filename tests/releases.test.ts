@@ -89,6 +89,19 @@ test('损坏、越权字段、非公开状态、非版本化包与私有地址�
   })))
 })
 
+test('目录拒绝空查询、空片段和晚于生成时间的记录', () => {
+  for (const field of ['url', 'notesUrl'] as const) {
+    for (const suffix of ['?', '#']) {
+      const input = structuredClone(fixture)
+      input.releases[0]![field] += suffix
+      assert.throws(() => parseReleaseCatalog(input), field + suffix)
+    }
+  }
+  const input = structuredClone(fixture)
+  input.releases[0]!.releasedAt = new Date(Date.parse(input.generatedAt) + 1).toISOString()
+  assert.throws(() => parseReleaseCatalog(input), /生成时间早于版本发布日期/)
+})
+
 test('目录修订与时间回退、同修订不同内容均被拒绝', () => {
   assert.deepEqual(parseReleaseCatalog(fixture, fixture), fixture)
   assert.throws(() => parseReleaseCatalog({ ...fixture, revision: 6 }, fixture), /修订不得回退/)

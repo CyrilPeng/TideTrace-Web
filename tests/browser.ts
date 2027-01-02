@@ -273,6 +273,18 @@ async function failuresAndTime() {
   await go(page, '/deals/retired', 410)
   assert.equal(await page.locator('article,[data-share]').count(), 0)
   await go(page, '/deals/no-such-resource', 404)
+  const newSnapshot = { ...state, snapshotKey: 'f'.repeat(64) }
+  for (const path of ['/', '/deals/starport', '/download/', '/download/starport']) {
+    await go(page, path)
+    const distribution = page.locator('.availability, [data-handoff], .systems')
+    assert.equal(await distribution.count(), 1, path)
+    await page.route('**/site-state.json', route => route.fulfill({ json: newSnapshot }))
+    await page.evaluate(() => window.dispatchEvent(new Event('online')))
+    await page.getByRole('link', { name: '重新读取当前页' }).waitFor()
+    assert.equal(await distribution.count(), 0, path)
+    assert.equal(await page.locator('a[href]').count(), 1, path)
+    await page.unroute('**/site-state.json')
+  }
   await context.close()
   console.log('故障注入 · 索引损坏、到期、回源失败、反馈、复访、撤回和 404 通过')
 }
