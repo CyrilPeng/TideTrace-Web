@@ -1,6 +1,6 @@
 # 潮迹 · TideTrace Web
 
-[潮迹主仓库](https://github.com/CyrilPeng/TideTrace)的官网与福利雷达。这里维护面向浏览器的公开站点，与 Flutter 客户端共享品牌设计语言，布局和交互针对浏览器独立设计。
+[潮迹主仓库](https://github.com/KnowAndShare-Dev/TideTrace)的官网与福利雷达。这里维护面向浏览器的公开站点，与 Flutter 客户端共享品牌设计语言，布局和交互针对浏览器独立设计。
 
 当前已有可构建的 Astro + Vue 合成候选站点，包含官网、文章、事件、作者、下载指引和可独立使用的福利雷达。默认构建只使用离线样刊，不包含真实内容库，也尚未部署到正式域名。
 
@@ -26,7 +26,7 @@ npm run dev
 
 首个公开版本为 v1.0 完整生态版。福利雷达 Web 可先在受控环境开发、联调和试用，等 App 和完整生态就绪后一起开放推广，不以单独上线 Web 提前获客。联合首发不改变 Web 的独立使用价值。
 
-按主仓库[联合验收 L01](https://github.com/CyrilPeng/TideTrace/blob/main/docs/06-delivery.md)用同一项 AI 额度变化走查两条路径：
+按主仓库[联合验收 L01](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/06-delivery.md)用同一项 AI 额度变化走查两条路径：
 
 - 不装 App：通过分享页核实适用地区、限制、核实时间和历史变化，直接前往提供方。过期、暂停或撤回时旧链接不再引导领取。
 - 需要提醒：通过官网安装后，从原链接回到同一资源，核对相同修订、关注并查看关联事件。识别平台或唤起失败时仍保留网页原任务。
@@ -35,7 +35,7 @@ npm run dev
 
 ## 14.2 · 分阶段并行
 
-按主仓库的 [M0–M5 计划](https://github.com/CyrilPeng/TideTrace/blob/main/docs/06-delivery.md)独立验证公开读取契约，生产后台和正式域名不作为开工前提。
+按主仓库的 [M0–M5 计划](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/06-delivery.md)独立验证公开读取契约，生产后台和正式域名不作为开工前提。
 
 | 阶段 | 本仓任务与核验结果 |
 | --- | --- |
@@ -57,17 +57,17 @@ npm run dev
 第 13.6 项确认采用独立产品型。官网是面向读者的主要窗口，负责介绍、试读、下载和安装帮助。GitHub 侧重源码、协议、开发协作与第三方源编写。应用商店按平台逐步接入，不以商店同步上架作为官网开放条件。
 
 - 首页和福利详情可进入同一下载区，推荐当前平台并支持手动切换。无法识别设备或禁用脚本时仍能选择。下载不阻断网页阅读和领取。
-- 仅展示通过[分发核验](https://github.com/CyrilPeng/TideTrace/blob/main/docs/14-platforms.md)的正式入口。官网直装包与对应源码无需访问 GitHub 即可获得。提供版本、系统要求、校验值、安装说明、更新日志和历史版本。仅供测试或尚未开放时准确标注，不显示无效下载按钮。
-- 开发者入口指向文档、[第三方源开发说明](https://github.com/CyrilPeng/TideTrace/blob/main/docs/07-plugin-ecosystem.md)和 GitHub 协作仓库。官方不提供第三方源目录或推荐仓库。
+- 仅展示通过[分发核验](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/14-platforms.md)的正式入口。官网直装包与对应源码无需访问 GitHub 即可获得。提供版本、系统要求、校验值、安装说明、更新日志和历史版本。仅供测试或尚未开放时准确标注，不显示无效下载按钮。
+- 开发者入口指向文档、[第三方源开发说明](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/07-plugin-ecosystem.md)和 GitHub 协作仓库。官方不提供第三方源目录或推荐仓库。
 
-开放下载前按主仓库的[验收场景 F06、W04](https://github.com/CyrilPeng/TideTrace/blob/main/docs/06-delivery.md)走查平台选择、安装限制、制品与源码一致性，以及 GitHub 不可达时的下载路径。
+开放下载前按主仓库的[验收场景 F06、W04](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/06-delivery.md)走查平台选择、安装限制、制品与源码一致性，以及 GitHub 不可达时的下载路径。
 
 ## 公开地址
 
-主域名将单独购买，`tidetrace.example` 仅为示例。官网与下载入口位于根路径，福利雷达、文章、事件与作者归档分别使用 `/deals/`、`/article/`、`/event/`、`/author/`，公开订阅使用 `/rss.xml`。分享链接和站点地图使用主域名，图片与静态文件使用 `static` 子域名。正式地址以主仓库的[公开地址表](https://github.com/CyrilPeng/TideTrace/blob/main/docs/15-distribution.md)为准。
+主域名将单独购买，`tidetrace.example` 仅为示例。官网与下载入口位于根路径，福利雷达、文章、事件与作者归档分别使用 `/deals/`、`/article/`、`/event/`、`/author/`，公开订阅使用 `/rss.xml`。分享链接和站点地图使用主域名，图片与静态文件使用 `static` 子域名。正式地址以主仓库的[公开地址表](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/15-distribution.md)为准。
 
 ## 协作入口
 
-以主仓库的[网页交互](https://github.com/CyrilPeng/TideTrace/blob/main/docs/16-web.md)、[福利雷达](https://github.com/CyrilPeng/TideTrace/blob/main/docs/10-benefits.md)、[公开协议](https://github.com/CyrilPeng/TideTrace/blob/main/docs/04-protocol.md)和[验收场景](https://github.com/CyrilPeng/TideTrace/blob/main/docs/06-delivery.md)为准。讨论和测试只需合成样刊。
+以主仓库的[网页交互](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/16-web.md)、[福利雷达](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/10-benefits.md)、[公开协议](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/04-protocol.md)和[验收场景](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/06-delivery.md)为准。讨论和测试只需合成样刊。
 
 [开发进度](docs/PROGRESS.md) · [协作约定](AGENTS.md) · [架构决策](docs/adr/0001-baseline.md) · [变更记录](CHANGELOG.md)

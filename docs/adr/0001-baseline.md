@@ -1,6 +1,6 @@
 # ADR 0001 · 静态阅读与渐进增强
 
-状态：已采纳 · 依据：[开发路线](https://github.com/CyrilPeng/TideTrace/blob/main/docs/06-delivery.md) 14.2。
+状态：已采纳 · 依据：[开发路线](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/06-delivery.md) 14.2。
 
 ## 背景
 

@@ -17,7 +17,7 @@ function fixture(version = '1.0.0') {
   const manifestPath = join(artifact, 'manifest.json')
   const manifest = {
     platform: 'windows', version, commit: 'a'.repeat(40),
-    run: 'https://github.com/CyrilPeng/TideTrace/actions/runs/123/attempts/1',
+    run: 'https://github.com/KnowAndShare-Dev/TideTrace/actions/runs/123/attempts/1',
     file: 'tidetrace.zip', sha256: sha256(readFileSync(payload)), arch: 'x64', signing: 'release', device_verified: true,
   }
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
@@ -180,7 +180,7 @@ test('原型签名、设备未验收、审核绑定和摘要异常均不能成�
   assert.throws(() => generateNativePublication(options(device)), /设备验收/)
 
   const binding = fixture()
-  binding.review.run = 'https://github.com/CyrilPeng/TideTrace/actions/runs/999/attempts/1'
+  binding.review.run = 'https://github.com/KnowAndShare-Dev/TideTrace/actions/runs/999/attempts/1'
   writeFileSync(binding.reviewPath, JSON.stringify(binding.review))
   assert.throws(() => generateNativePublication(options(binding)), /审核记录未绑定/)
 

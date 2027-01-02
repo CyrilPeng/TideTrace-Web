@@ -1,10 +1,12 @@
 # TideTrace-Web · 开发进度
 
-[协作规范](../AGENTS.md) · [路线图](https://github.com/CyrilPeng/TideTrace/blob/main/docs/06-delivery.md) · [ADR 0001](adr/0001-baseline.md)
+[协作规范](../AGENTS.md) · [路线图](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/06-delivery.md) · [ADR 0001](adr/0001-baseline.md)
 
 ## 当前交接
 
-- [复审后交付提交 6c10b97](https://github.com/CyrilPeng/TideTrace-Web/actions/runs/53241191782) 在 CI 通过 51 项单测、类型检查和双模式验收。临时生产模式检查 17 个页面和 20 个目标，恢复演示站后检查 30 个页面和 53 个目标。下载 35 张 CI 截图；独立抽查本地 360/1280 两档首页、福利列表、详情与安装页，未见明显遮挡。
+- 2027-01-02 已核对迁移前后的仓库 ID、可见性与主分支提交。[ADR 0003](adr/0003-organization.md) 记录组织归属。仓库检查通过。51 项单测通过，Astro 与 Vue 类型检查无错误。下方旧版本的构建与验收记录保留原提交范围。
+
+- [复审后交付提交 6c10b97](https://github.com/KnowAndShare-Dev/TideTrace-Web/actions/runs/53241191782) 在 CI 通过 51 项单测、类型检查和双模式验收。临时生产模式检查 17 个页面和 20 个目标，恢复演示站后检查 30 个页面和 53 个目标。下载 35 张 CI 截图；独立抽查本地 360/1280 两档首页、福利列表、详情与安装页，未见明显遮挡。
 - 与本机演示站核对首页、福利雷达、事件详情、下载页、更新目录、站点状态、Android 与 Apple 深链共 8 项摘要一致。预览端撤回路径返回 410，不存在的福利返回 404。客户端对应 `2d1feb8`；真机唤起、签名、下载和站点发布待审。
 
 - 复审修复：完整期次与撤回优先校验、福利旁路拦截、单独撤下版本后的旧页失效已通过回归。51 项单测、类型检查、临时生产输入与演示恢复、Chromium 三种宽度和禁用脚本验证通过。演示站仍为 34 页，30 个公开与返回页面、53 个站内目标通过检查。
@@ -30,16 +32,16 @@
 
 ## 云端与视觉验收
 
-- [候选提交 8638e8b 的 Actions](https://github.com/CyrilPeng/TideTrace-Web/actions/runs/53143839049)：repository 与 site 全部通过，包括单元、类型、构建、静态站点和完整 Chromium 浏览器检查。
+- [候选提交 8638e8b 的 Actions](https://github.com/KnowAndShare-Dev/TideTrace-Web/actions/runs/53143839049)：repository 与 site 全部通过，包括单元、类型、构建、静态站点和完整 Chromium 浏览器检查。
 - 本机 Edge 复验 360/800/1280px、键盘筛选比较、分享深链、前进后退、安装、深色、200% 根字体、无脚本、到期、撤回、404 与自动无障碍规则。
 - 独立视觉检查 35 张 Web 截图，未见内容丢失或固定版式横向溢出。大字体下页头和雷达列会出现短行换行，作为后续非阻塞响应式优化；不得据此宣称完整人工无障碍通过。
 - Safari、Firefox、读屏、真实 App 唤起、生产反馈和正式域名仍未验证。本地原型 `npm run preview` 仅回放合成站点。
 
 ## 发布与更新候选
 
-- [修复提交 ba90809](https://github.com/CyrilPeng/TideTrace-Web/actions/runs/53161601531) 通过 44 项单测、类型检查、双模式构建、静态验收、三档宽度 Chromium、无脚本、异常及自动可访问性检查。下载的 CI 样刊与本机首页、雷达、事件页、更新目录和两份深链描述的文件摘要逐一相同。客户端联调版本为 `9cc31e2`。
+- [修复提交 ba90809](https://github.com/KnowAndShare-Dev/TideTrace-Web/actions/runs/53161601531) 通过 44 项单测、类型检查、双模式构建、静态验收、三档宽度 Chromium、无脚本、异常及自动可访问性检查。下载的 CI 样刊与本机首页、雷达、事件页、更新目录和两份深链描述的文件摘要逐一相同。客户端联调版本为 `9cc31e2`。
 
-- [工作流语法修复 1159cf3](https://github.com/CyrilPeng/TideTrace-Web/actions/runs/53158014695) 已通过云端检查。复审新增发布路径、跨目录连续生成、同目录重试、冲突和链接拒绝用例，合计 44 项单测。
+- [工作流语法修复 1159cf3](https://github.com/KnowAndShare-Dev/TideTrace-Web/actions/runs/53158014695) 已通过云端检查。复审新增发布路径、跨目录连续生成、同目录重试、冲突和链接拒绝用例，合计 44 项单测。
 - 使用临时虚构身份及输入复现开发者页审核失败。调整链接名称后 `npm run test:production` 通过 17 页生产模式构建、13 个页面与 16 个站内目标、两份平台深链描述校验，随后恢复 34 页演示站。此命令已接入常规 CI。
 
 - 新增 `/v1/releases.json`、JSON Schema、合成样例及严格解析，覆盖公开字段、直装包摘要和大小、商店空值、损坏输入、私有地址、重复记录、修订与时间回退。
